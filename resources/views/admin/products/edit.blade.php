@@ -5,6 +5,10 @@
 @section('page-subtitle', 'Perbarui identitas, harga, gambar, dan status produk.')
 
 @section('page-actions')
+    <a href="{{ route('admin.products.analytics') }}" class="btn btn-outline-primary">
+        Analitik &amp; Pricing
+    </a>
+
     <a href="{{ route('admin.products.index') }}" class="btn btn-outline-secondary">
         Kembali
     </a>
@@ -250,7 +254,7 @@
                                             <span class="input-group-text">Rp</span>
 
                                             <input type="number" name="cost_price" id="cost_price"
-                                                class="form-control crud-form-control
+                                                class="form-control crud-form-control js-currency-input
                                                     @error('cost_price') is-invalid @enderror"
                                                 value="{{ old('cost_price', $product->cost_price) }}" min="0"
                                                 step="1" required>
@@ -273,7 +277,7 @@
                                             <span class="input-group-text">Rp</span>
 
                                             <input type="number" name="price" id="price"
-                                                class="form-control crud-form-control
+                                                class="form-control crud-form-control js-currency-input
                                                     @error('price') is-invalid @enderror"
                                                 value="{{ old('price', $product->price) }}" min="0"
                                                 step="1" required>
@@ -303,6 +307,183 @@
                                                 {{ $message }}
                                             </div>
                                         @enderror
+                                    </div>
+                                </div>
+                            </section>
+
+                            @php
+                                $ctx = $pricingContext ?? [];
+                                $profile = $ctx['margin_profile'] ?? \App\Services\Products\ProductPricingAnalyticsService::marginProfileForCategory($product->category?->name);
+                                $calcConfig = [
+                                    'masterCost' => (float) ($ctx['master_cost'] ?? $product->cost_price),
+                                    'fifoCost' => (float) ($ctx['fifo_avg_cost'] ?? 0),
+                                    'fifoQty' => (int) ($ctx['fifo_qty'] ?? 0),
+                                    'latestPurchaseCost' => $ctx['latest_purchase_cost'] ?? null,
+                                    'currentPrice' => (float) ($ctx['price'] ?? $product->price),
+                                    'sold30d' => (int) ($ctx['sold_30d'] ?? 0),
+                                    'defaultTargetMargin' => (float) ($profile['target'] ?? 25),
+                                    'thinMarginThreshold' => (float) ($profile['thin'] ?? 15),
+                                    'healthyMarginThreshold' => (float) ($profile['healthy'] ?? 25),
+                                ];
+                            @endphp
+                            <section
+                                id="pricing-advisor"
+                                class="crud-form-section pricing-advisor-section"
+                                x-data="productPricingCalculator(@js($calcConfig))"
+                            >
+                                <div class="crud-form-section-header">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                                        <div>
+                                            <h3>Konteks Modal &amp; Kalkulator Pricing Live</h3>
+                                            <p>
+                                                Standar kategori <strong>{{ $profile['group_label'] }}</strong> (tipis &lt;{{ rtrim(rtrim(number_format($profile['thin'], 1, '.', ''), '0'), '.') }}%, sehat &ge;{{ rtrim(rtrim(number_format($profile['healthy'], 1, '.', ''), '0'), '.') }}%). Saran dibulatkan ke kelipatan Rp 1.000.
+                                            </p>
+                                        </div>
+                                        @if (! empty($ctx['pricing_label']))
+                                            <span class="crud-status {{ $ctx['pricing_class'] ?? 'is-muted' }}">
+                                                {{ $ctx['pricing_label'] }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="pricing-advisor-metrics tnum">
+                                    <article class="pricing-advisor-tile">
+                                        <span>Modal FIFO Aktif</span>
+                                        <strong>
+                                            @if (($ctx['fifo_qty'] ?? 0) > 0)
+                                                Rp {{ number_format($ctx['fifo_avg_cost'], 0, ',', '.') }}
+                                            @else
+                                                -
+                                            @endif
+                                        </strong>
+                                        <small>
+                                            {{ ($ctx['fifo_qty'] ?? 0) > 0 ? number_format($ctx['fifo_qty'], 0, ',', '.').' unit sisa batch' : 'Belum ada batch aktif' }}
+                                        </small>
+                                    </article>
+
+                                    <article class="pricing-advisor-tile">
+                                        <span>PO Terakhir Supplier</span>
+                                        <strong>
+                                            @if (($ctx['latest_purchase_cost'] ?? null) !== null)
+                                                Rp {{ number_format($ctx['latest_purchase_cost'], 0, ',', '.') }}
+                                            @else
+                                                -
+                                            @endif
+                                        </strong>
+                                        <small>
+                                            @if (! empty($ctx['latest_purchase_date']))
+                                                {{ $ctx['latest_purchase_date'] }}
+                                                @if (! empty($ctx['latest_supplier_name']))
+                                                    &middot; {{ $ctx['latest_supplier_name'] }}
+                                                @endif
+                                            @else
+                                                Belum ada riwayat pembelian
+                                            @endif
+                                        </small>
+                                    </article>
+
+                                    <article class="pricing-advisor-tile">
+                                        <span>Terjual 30 Hari</span>
+                                        <strong>{{ number_format($ctx['sold_30d'] ?? 0, 0, ',', '.') }} unit</strong>
+                                        <small>
+                                            @if (! empty($ctx['movement_label']))
+                                                {{ $ctx['movement_label'] }}
+                                            @endif
+                                        </small>
+                                    </article>
+
+                                    <article class="pricing-advisor-tile">
+                                        <span>Laba Kotor 30 Hari</span>
+                                        <strong class="text-success">
+                                            Rp {{ number_format($ctx['gross_profit'] ?? 0, 0, ',', '.') }}
+                                        </strong>
+                                        <small>
+                                            Omzet: Rp {{ number_format($ctx['revenue'] ?? 0, 0, ',', '.') }}
+                                        </small>
+                                    </article>
+                                </div>
+
+                                <div class="pricing-calculator-box">
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label">Basis Modal Perhitungan</label>
+                                            <select x-model="costBasis" class="form-select form-select-sm">
+                                                <option value="effective">
+                                                    {{ ($ctx['fifo_qty'] ?? 0) > 0 ? 'Modal FIFO Aktif' : 'Modal Master' }}
+                                                </option>
+                                                @if (($ctx['latest_purchase_cost'] ?? null) !== null)
+                                                    <option value="latest_purchase">
+                                                        Harga Beli PO Terakhir
+                                                    </option>
+                                                @endif
+                                            </select>
+                                        </div>
+
+                                        <div class="col-12 col-md-4">
+                                            <label for="pricingTargetMargin" class="form-label">Target Margin (%)</label>
+                                            <div class="input-group input-group-sm">
+                                                <input
+                                                    id="pricingTargetMargin"
+                                                    type="number"
+                                                    class="form-control tnum"
+                                                    x-model.number="targetMargin"
+                                                    min="1"
+                                                    max="85"
+                                                    step="1"
+                                                >
+                                                <span class="input-group-text">%</span>
+                                            </div>
+                                            <div class="pricing-margin-presets">
+                                                @foreach ($profile['presets'] ?? [15, 20, 25, 30, 35] as $pctPreset)
+                                                    <button
+                                                        type="button"
+                                                        class="pricing-preset-chip"
+                                                        :class="{ 'is-active': Number(targetMargin) === {{ $pctPreset }} }"
+                                                        @click="targetMargin = {{ $pctPreset }}"
+                                                    >
+                                                        {{ $pctPreset }}%
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-4">
+                                            <div class="pricing-recommendation-card tnum">
+                                                <span>Saran Harga (Kelipatan Rp 1.000)</span>
+                                                <strong x-text="formatRupiah(suggestedPrice())">
+                                                    Rp {{ number_format($ctx['recommended_price'] ?? $product->price, 0, ',', '.') }}
+                                                </strong>
+                                                <small>
+                                                    Margin aktual: <strong x-text="formatNumber(suggestedMarginPct(), 1) + '%'"></strong>
+                                                </small>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-primary mt-2 w-100"
+                                                    @click="applySuggestedPrice()"
+                                                    :disabled="suggestedPrice() <= 0"
+                                                >
+                                                    Pakai Harga Ini
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pricing-live-comparison tnum">
+                                        <div>
+                                            <span>Margin Input Saat Ini (vs Basis Aktif):</span>
+                                            <strong
+                                                :class="liveMarginPct() < thinMarginThreshold ? 'text-danger' : (liveMarginPct() >= healthyMarginThreshold ? 'text-success' : 'text-primary')"
+                                                x-text="formatRupiah(liveMarginAmount()) + ' (' + formatNumber(liveMarginPct(), 1) + '%)'"
+                                            ></strong>
+                                        </div>
+                                        <div x-show="sold30d > 0 && projectedMonthlyDelta() !== 0">
+                                            <span>Proyeksi Dampak Laba/30 Hari dari Saran Harga:</span>
+                                            <strong
+                                                :class="projectedMonthlyDelta() >= 0 ? 'text-success' : 'text-danger'"
+                                                x-text="(projectedMonthlyDelta() >= 0 ? '+' : '') + formatRupiah(projectedMonthlyDelta())"
+                                            ></strong>
+                                        </div>
                                     </div>
                                 </div>
                             </section>

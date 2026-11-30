@@ -201,6 +201,8 @@ Route::middleware('auth')
                 ->name('categories.restore');
 
             // Products
+            Route::get('/products/analytics', [ProductController::class, 'analytics'])
+                ->name('products.analytics');
 
             Route::resource('products', ProductController::class)
                 ->except(['show']);

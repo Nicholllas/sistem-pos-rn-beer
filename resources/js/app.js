@@ -7,10 +7,12 @@ import "./admin/purchases.js";
 import "./admin/inventory.js";
 import "./admin/sidebar.js";
 import { registerSalesTrafficChart } from "./admin/dashboard-traffic.js";
+import { registerProductPricingCalculator } from "./admin/product-pricing.js";
 
 import Alpine from "alpinejs";
 
 window.Alpine = Alpine;
 registerSalesTrafficChart(Alpine);
+registerProductPricingCalculator(Alpine);
 
 Alpine.start();

@@ -5,6 +5,10 @@
 @section('page-subtitle', 'Kelola identitas, harga, stok minimum, dan status produk.')
 
 @section('page-actions')
+    <a href="{{ route('admin.products.analytics') }}" class="btn btn-outline-primary">
+        Analitik &amp; Pricing
+    </a>
+
     <a href="{{ route('admin.products.trash') }}" class="btn btn-outline-secondary">
         Produk Terhapus
     </a>
@@ -30,6 +34,25 @@
     @endphp
 
     <div class="crud-page">
+        @if (($pricingAlerts['needs_pricing_review_count'] ?? 0) > 0 || ($pricingAlerts['dead_stock_count'] ?? 0) > 0 || ($pricingAlerts['slow_moving_count'] ?? 0) > 0)
+            <div class="product-pricing-banner">
+                <div>
+                    <strong>Ringkasan Keputusan Harga &amp; Stok (30 Hari Terakhir)</strong>
+                    <p class="tnum">
+                        {{ number_format($pricingAlerts['needs_pricing_review_count'] ?? 0, 0, ',', '.') }} produk perlu review harga
+                        &middot;
+                        {{ number_format($pricingAlerts['dead_stock_count'] ?? 0, 0, ',', '.') }} dead stock
+                        &middot;
+                        {{ number_format($pricingAlerts['slow_moving_count'] ?? 0, 0, ',', '.') }} slow-moving
+                    </p>
+                </div>
+
+                <a href="{{ route('admin.products.analytics', ['alert' => 'needs_review']) }}" class="btn btn-sm btn-outline-primary">
+                    Buka Analitik Pricing
+                </a>
+            </div>
+        @endif
+
         {{-- Filter Panel --}}
         <section class="crud-panel product-filter-panel">
             <div class="crud-panel-header">
@@ -185,11 +208,10 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table product-crud-table align-middle mb-0">
+                <table class="table crud-table is-dense product-crud-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Produk</th>
-                            <th>Kategori</th>
+                            <th>Produk &amp; Kategori</th>
                             <th>Harga</th>
                             <th>Persediaan</th>
                             <th>Status</th>
@@ -226,7 +248,7 @@
                                             <strong>{{ $product->name }}</strong>
 
                                             <span>
-                                                SKU {{ $product->sku }}
+                                                SKU {{ $product->sku }} &middot; {{ $product->category?->name ?? '-' }}
                                             </span>
 
                                             <small>
@@ -235,12 +257,6 @@
                                             </small>
                                         </div>
                                     </div>
-                                </td>
-
-                                <td>
-                                    <span class="crud-neutral-badge">
-                                        {{ $product->category?->name ?? '-' }}
-                                    </span>
                                 </td>
 
                                 <td>
@@ -337,7 +353,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         <span class="crud-empty-avatar">
                                             P

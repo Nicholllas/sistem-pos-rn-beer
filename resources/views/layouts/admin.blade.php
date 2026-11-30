@@ -46,7 +46,8 @@
         $isDashboardActive = request()->routeIs('admin.dashboard');
 
         $isCategoryActive = request()->routeIs('admin.categories.*');
-        $isProductActive = request()->routeIs('admin.products.*');
+        $isProductActive = request()->routeIs('admin.products.index', 'admin.products.create', 'admin.products.edit', 'admin.products.trash');
+        $isProductAnalyticsActive = request()->routeIs('admin.products.analytics');
         $isSupplierActive = request()->routeIs('admin.suppliers.*');
         $isUserActive = request()->routeIs('admin.users.*');
         $isActivityLogActive = request()->routeIs('admin.activity-logs.*');
@@ -225,6 +226,15 @@
                                     @if ($isProductActive) aria-current="page" @endif>
                                     <span class="material-symbols-outlined nav-icon">inventory_2</span>
                                     <p>Produk</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('admin.products.analytics') }}"
+                                    class="nav-link {{ $isProductAnalyticsActive ? 'active' : '' }}"
+                                    @if ($isProductAnalyticsActive) aria-current="page" @endif>
+                                    <span class="material-symbols-outlined nav-icon">sell</span>
+                                    <p>Analitik &amp; Pricing</p>
                                 </a>
                             </li>
 

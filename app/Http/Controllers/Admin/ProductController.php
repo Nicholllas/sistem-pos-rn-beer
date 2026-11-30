@@ -6,15 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Products\ProductPricingAnalyticsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ProductPricingAnalyticsService $pricingAnalyticsService)
     {
         $query = Product::query()
             ->with(['category', 'createdBy', 'updatedBy'])
@@ -59,8 +61,54 @@ class ProductController extends Controller
         $products = $query->latest()->paginate(10)->withQueryString();
 
         $categories = Category::orderBy('name')->get();
+        $pricingAlerts = $pricingAnalyticsService->getIndexAlertSummary();
 
-        return view('admin.products.index', compact('products', 'categories'));
+        return view('admin.products.index', compact('products', 'categories', 'pricingAlerts'));
+    }
+
+    public function analytics(Request $request, ProductPricingAnalyticsService $pricingAnalyticsService)
+    {
+        $validated = $request->validate([
+            'period' => ['nullable', Rule::in(['7', '30', '90'])],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'alert' => ['nullable', Rule::in(['needs_review', 'cost_up', 'thin_margin', 'dead_stock', 'slow_moving', 'healthy'])],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $periodDays = (int) ($validated['period'] ?? 30);
+        $categoryId = ! empty($validated['category_id']) ? (int) $validated['category_id'] : null;
+        $alertFilter = $validated['alert'] ?? null;
+        $search = $validated['search'] ?? null;
+
+        $analytics = $pricingAnalyticsService->analyze($periodDays, $categoryId, $alertFilter, $search);
+
+        $allItems = $analytics['items'];
+        $perPage = 15;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $pagedItems = $allItems->forPage($currentPage, $perPage)->values();
+
+        $items = new LengthAwarePaginator(
+            $pagedItems,
+            $allItems->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => route('admin.products.analytics'),
+                'query' => $request->query(),
+            ]
+        );
+
+        $categories = Category::orderBy('name')->get(['id', 'name']);
+
+        return view('admin.products.analytics', [
+            'items' => $items,
+            'summary' => $analytics['summary'],
+            'periodDays' => $analytics['period_days'],
+            'periodStart' => $analytics['period_start'],
+            'periodEnd' => $analytics['period_end'],
+            'categories' => $categories,
+            'alertFilter' => $alertFilter,
+        ]);
     }
 
     public function create()
@@ -109,13 +157,14 @@ class ProductController extends Controller
             ->with('success', 'Produk berhasil dibuat. Stok awal produk adalah 0.');
     }
 
-    public function edit(Product $product)
+    public function edit(Product $product, ProductPricingAnalyticsService $pricingAnalyticsService)
     {
         $product->load(['category', 'createdBy', 'updatedBy', 'lastStockUpdatedBy']);
 
         $categories = Category::orderBy('name')->get();
+        $pricingContext = $pricingAnalyticsService->getProductPricingContext($product);
 
-        return view('admin.products.edit', compact('product', 'categories'));
+        return view('admin.products.edit', compact('product', 'categories', 'pricingContext'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse
