@@ -6,9 +6,11 @@ import "./admin/crud.js";
 import "./admin/purchases.js";
 import "./admin/inventory.js";
 import "./admin/sidebar.js";
+import { registerSalesTrafficChart } from "./admin/dashboard-traffic.js";
 
 import Alpine from "alpinejs";
 
 window.Alpine = Alpine;
+registerSalesTrafficChart(Alpine);
 
 Alpine.start();

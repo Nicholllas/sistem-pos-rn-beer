@@ -37,6 +37,74 @@
             </a>
         </section>
 
+        {{-- Active Duty Shift Bar --}}
+        @php
+            $openShiftItems = collect($openShifts ?? []);
+            $activeShiftCount = $openShiftItems->count();
+            $hasMultipleOpenShifts = $activeShiftCount > 1;
+            $hasCrossDayOpenShift = $openShiftItems->contains(fn ($item) => ! empty($item['is_cross_day']));
+            $shiftCountToday = (int) ($todayShiftCount ?? 0);
+        @endphp
+        <section @class([
+            'dashboard-duty-bar',
+            'has-multiple-warning' => $hasMultipleOpenShifts,
+        ]) aria-label="Status kasir bertugas">
+            <div class="dashboard-duty-main">
+                <div class="dashboard-duty-status-wrap">
+                    @if ($activeShiftCount === 0)
+                        <span class="crud-status is-muted">Belum Ada Shift Aktif</span>
+                        <p class="dashboard-duty-empty-text tnum">
+                            @if ($shiftCountToday > 0)
+                                Tidak ada kasir bertugas saat ini (sudah ada {{ number_format($shiftCountToday, 0, ',', '.') }} shift hari ini).
+                            @else
+                                Belum ada kasir yang membuka shift hari ini.
+                            @endif
+                        </p>
+                    @else
+                        @if ($hasMultipleOpenShifts)
+                            <span class="crud-status is-warning">
+                                Perhatian: {{ $activeShiftCount }} Shift Aktif Bersamaan
+                            </span>
+                        @elseif ($hasCrossDayOpenShift)
+                            <span class="crud-status is-warning">
+                                Shift Terbuka Lintas Hari
+                            </span>
+                        @else
+                            <span class="crud-status is-success">
+                                <span class="status-dot is-success"></span>
+                                Sedang Bertugas
+                            </span>
+                        @endif
+
+                        <div class="dashboard-duty-list">
+                            @foreach ($openShiftItems as $shiftItem)
+                                <div class="dashboard-duty-item">
+                                    <strong>{{ $shiftItem['cashier_name'] }}</strong>
+                                    <span class="dashboard-duty-role">{{ $shiftItem['cashier_role_label'] }}</span>
+                                    <span class="dashboard-duty-sep" aria-hidden="true">&middot;</span>
+                                    <span class="dashboard-duty-shift tnum">{{ $shiftItem['shift_label'] }}</span>
+                                    <span class="dashboard-duty-sep" aria-hidden="true">&middot;</span>
+                                    <span class="dashboard-duty-time tnum">
+                                        Sejak {{ $shiftItem['opened_time'] }}
+                                        @if ($shiftItem['is_cross_day'])
+                                            <span>({{ $shiftItem['opened_date'] }})</span>
+                                        @endif
+                                        <span>({{ $shiftItem['duration_label'] }})</span>
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                @if ($authUser->isSupervisorOrAdmin())
+                    <a href="{{ route('admin.shifts.index') }}" class="btn btn-sm btn-outline-secondary dashboard-duty-action">
+                        Pantau Shift
+                    </a>
+                @endif
+            </div>
+        </section>
+
         {{-- Primary KPI --}}
         <section class="dashboard-section">
             <div class="row g-3">
@@ -240,6 +308,10 @@
                 @endif
             </div>
         </section>
+
+        @if (($canViewTrafficAnalytics ?? false) && ! empty($salesTraffic))
+            @include('admin.partials.sales-traffic-chart', ['salesTraffic' => $salesTraffic])
+        @endif
 
         <div class="row g-3 dashboard-main-grid">
             {{-- Store Summary --}}

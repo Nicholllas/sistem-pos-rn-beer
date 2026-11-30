@@ -3,19 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CashierShift;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\SalePayment;
 use App\Models\StockBatch;
+use App\Services\Sales\SalesTrafficAnalyticsService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
-    {
+    public function index(
+        Request $request,
+        SalesTrafficAnalyticsService $trafficAnalyticsService
+    ) {
         $today = Carbon::today();
         $todayStart = $today->copy()->startOfDay();
         $todayEnd = $today->copy()->endOfDay();
@@ -184,6 +189,74 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $todayShiftIdsOrdered = CashierShift::query()
+            ->whereBetween('opened_at', [$todayStart, $todayEnd])
+            ->orderBy('opened_at')
+            ->orderBy('id')
+            ->pluck('id')
+            ->values();
+
+        $todayShiftCount = $todayShiftIdsOrdered->count();
+
+        $openShifts = CashierShift::open()
+            ->with('user:id,name,role')
+            ->orderBy('opened_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (CashierShift $shift) use ($todayShiftIdsOrdered) {
+                $dailyIndex = $todayShiftIdsOrdered->search($shift->id);
+                $dailySequence = $dailyIndex !== false ? ($dailyIndex + 1) : null;
+                $openedAt = $shift->opened_at;
+                $isCrossDay = $openedAt ? ! $openedAt->isToday() : false;
+
+                $durationLabel = '-';
+                if ($openedAt) {
+                    $diff = $openedAt->diff(now());
+                    if ($diff->days > 0) {
+                        $durationLabel = "{$diff->days} hr {$diff->h} jam";
+                    } elseif ($diff->h > 0) {
+                        $durationLabel = "{$diff->h} jam {$diff->i} mnt";
+                    } else {
+                        $durationLabel = max(0, (int) $diff->i).' mnt';
+                    }
+                }
+
+                $roleLabel = match ($shift->user?->role) {
+                    'admin' => 'Administrator',
+                    'supervisor' => 'Supervisor',
+                    default => 'Kasir',
+                };
+
+                return [
+                    'id' => $shift->id,
+                    'cashier_name' => $shift->user?->name ?? 'Kasir',
+                    'cashier_role_label' => $roleLabel,
+                    'opened_time' => $openedAt?->format('H:i') ?? '-',
+                    'opened_date' => $openedAt?->translatedFormat('d M Y') ?? '-',
+                    'duration_label' => $durationLabel,
+                    'daily_sequence' => $dailySequence,
+                    'is_cross_day' => $isCrossDay,
+                    'shift_label' => $dailySequence !== null
+                        ? "Shift ke-{$dailySequence} · #{$shift->id}"
+                        : "Shift Lintas Hari · #{$shift->id}",
+                ];
+            });
+
+        $canViewTrafficAnalytics = $request->user()?->isSupervisorOrAdmin() ?? false;
+        $salesTraffic = null;
+
+        if ($canViewTrafficAnalytics) {
+            $trafficPeriod = (string) $request->query('traffic_period', '7d');
+            $trafficStartDate = $request->query('traffic_start_date');
+            $trafficEndDate = $request->query('traffic_end_date');
+
+            $salesTraffic = $trafficAnalyticsService->analyze(
+                $trafficPeriod,
+                is_string($trafficStartDate) ? $trafficStartDate : null,
+                is_string($trafficEndDate) ? $trafficEndDate : null
+            );
+        }
+
         return view('admin.dashboard', compact(
             'todayTransactions',
             'todaySales',
@@ -209,7 +282,11 @@ class DashboardController extends Controller
             'latestPurchases',
             'paymentSummary',
             'splitPaymentBreakdown',
-            'topProductsToday'
+            'topProductsToday',
+            'openShifts',
+            'todayShiftCount',
+            'canViewTrafficAnalytics',
+            'salesTraffic'
         ));
     }
 }

@@ -638,3 +638,513 @@
         padding-left: 14px;
     }
 }
+
+/* =========================================================
+   Sales & Peak-Hours Traffic Analytics Panel
+   ========================================================= */
+.dashboard-traffic-panel [x-cloak] {
+    display: none !important;
+}
+
+.dashboard-traffic-header {
+    flex-wrap: wrap;
+}
+
+.dashboard-traffic-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard-segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    background: #f1f5f9;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--mui-radius-sm);
+}
+
+.dashboard-segment-btn {
+    padding: 5px 11px;
+    color: var(--mui-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    border-radius: calc(var(--mui-radius-sm) - 2px);
+    cursor: pointer;
+    transition: background-color var(--dur-hover) var(--ease-out),
+                color var(--dur-hover) var(--ease-out),
+                box-shadow var(--dur-hover) var(--ease-out);
+}
+
+.dashboard-segment-btn:hover {
+    color: var(--mui-text-primary);
+}
+
+.dashboard-segment-btn.is-active {
+    color: var(--mui-primary-dark);
+    font-weight: 600;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-traffic-custom-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--mui-divider);
+}
+
+.dashboard-traffic-date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dashboard-traffic-date-field label {
+    color: var(--mui-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.dashboard-traffic-body {
+    padding: 18px 20px 16px;
+}
+
+.dashboard-traffic-insights {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.dashboard-insight-card {
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-top: 3px solid #cbd5e1;
+    border-radius: var(--mui-radius-sm);
+}
+
+.dashboard-insight-card.is-peak {
+    border-top-color: #e65100;
+}
+
+.dashboard-insight-card.is-golden {
+    border-top-color: var(--mui-warning);
+}
+
+.dashboard-insight-card.is-quiet {
+    border-top-color: var(--mui-info);
+}
+
+.dashboard-insight-card.is-weekday {
+    border-top-color: var(--mui-primary);
+}
+
+.dashboard-insight-card > span {
+    display: block;
+    color: var(--mui-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.dashboard-insight-card > strong {
+    display: block;
+    margin-top: 5px;
+    color: var(--mui-text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dashboard-insight-card > small {
+    display: block;
+    margin-top: 4px;
+    color: var(--mui-text-secondary);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+}
+
+.dashboard-traffic-chart-wrap {
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: var(--mui-radius-sm);
+    background: #ffffff;
+}
+
+.dashboard-traffic-chart-scroll {
+    padding: 12px 14px 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-traffic-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+}
+
+.traffic-gridline {
+    stroke: rgba(15, 23, 42, 0.08);
+    stroke-dasharray: 3 4;
+    stroke-width: 1;
+}
+
+.traffic-axis-base {
+    stroke: rgba(15, 23, 42, 0.2);
+    stroke-width: 1;
+}
+
+.traffic-yaxis-label {
+    fill: var(--mui-text-secondary);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.traffic-xaxis-label {
+    fill: var(--mui-text-secondary);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.traffic-xaxis-label.is-selected {
+    fill: var(--mui-text-primary);
+    font-weight: 700;
+}
+
+.traffic-golden-backdrop {
+    fill: rgba(237, 108, 2, 0.07);
+}
+
+.traffic-bar-rect {
+    transition: y 180ms var(--ease-out),
+                height 180ms var(--ease-out),
+                fill 150ms var(--ease-out),
+                opacity 150ms var(--ease-out);
+}
+
+.traffic-bar-selection-outline {
+    fill: none;
+    stroke: rgba(15, 23, 42, 0.28);
+    stroke-width: 1.25;
+    pointer-events: none;
+}
+
+.traffic-hit-zone {
+    cursor: pointer;
+    outline: none;
+}
+
+.traffic-hit-zone:focus-visible {
+    stroke: var(--mui-primary);
+    stroke-width: 1.5;
+}
+
+.dashboard-traffic-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.dashboard-traffic-readout-hour {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard-traffic-readout-hour strong {
+    color: var(--mui-text-primary);
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.dashboard-status.is-info {
+    color: var(--mui-info-text);
+    background-color: var(--mui-info-bg);
+    border-color: var(--mui-info-border);
+}
+
+.dashboard-status.is-muted {
+    color: var(--mui-text-secondary);
+    background-color: #f1f5f9;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-traffic-readout-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+
+.dashboard-traffic-readout-metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.dashboard-traffic-readout-metrics span {
+    color: var(--mui-text-secondary);
+    font-size: 0.6875rem;
+}
+
+.dashboard-traffic-readout-metrics strong {
+    color: var(--mui-text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.dashboard-traffic-lower {
+    margin-top: 14px;
+}
+
+.dashboard-traffic-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    color: var(--mui-text-secondary);
+    font-size: 0.75rem;
+}
+
+.dashboard-traffic-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dashboard-traffic-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.dashboard-traffic-legend i.is-peak {
+    background: #e65100;
+}
+
+.dashboard-traffic-legend i.is-busy {
+    background: #ed6c02;
+}
+
+.dashboard-traffic-legend i.is-normal {
+    background: #1976d2;
+}
+
+.dashboard-traffic-legend i.is-quiet {
+    background: #90caf9;
+}
+
+.dashboard-weekday-strip {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: var(--mui-radius-sm);
+}
+
+.dashboard-weekday-strip-title {
+    margin-bottom: 10px;
+    color: var(--mui-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.dashboard-weekday-bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.dashboard-weekday-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.dashboard-weekday-name {
+    color: var(--mui-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.dashboard-weekday-item.is-busiest .dashboard-weekday-name {
+    color: #e65100;
+}
+
+.dashboard-weekday-track {
+    height: 7px;
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 999px;
+}
+
+.dashboard-weekday-track > span {
+    display: block;
+    height: 100%;
+    background: var(--mui-primary);
+    border-radius: 999px;
+    transition: width 180ms var(--ease-out);
+}
+
+.dashboard-weekday-item.is-busiest .dashboard-weekday-track > span {
+    background: #ed6c02;
+}
+
+.dashboard-weekday-item strong {
+    color: var(--mui-text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.dashboard-traffic-footnote {
+    margin: 12px 0 0;
+    color: var(--mui-text-secondary);
+    font-size: 0.6875rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 1199.98px) {
+    .dashboard-traffic-insights {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-weekday-bars {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-traffic-body {
+        padding: 14px;
+    }
+
+    .dashboard-traffic-insights {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-traffic-custom-form {
+        padding: 12px 14px;
+    }
+}
+
+/* =========================================================
+   Active Cashier Duty Status Bar
+   ========================================================= */
+.dashboard-duty-bar {
+    padding: 12px 20px;
+    margin-top: -10px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: var(--mui-radius-md);
+    box-shadow: var(--shadow-card);
+}
+
+.dashboard-duty-bar.has-multiple-warning {
+    background: #fffbeb;
+    border-color: var(--mui-warning-border);
+}
+
+.dashboard-duty-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.dashboard-duty-status-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    min-width: 0;
+    flex: 1;
+}
+
+.dashboard-duty-empty-text {
+    margin: 0;
+    color: var(--mui-text-secondary);
+    font-size: 0.8125rem;
+}
+
+.dashboard-duty-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.dashboard-duty-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.dashboard-duty-item strong {
+    color: var(--mui-text-primary);
+    font-weight: 600;
+}
+
+.dashboard-duty-role {
+    color: var(--mui-text-secondary);
+    font-size: 0.75rem;
+}
+
+.dashboard-duty-shift {
+    color: var(--mui-primary-dark);
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.dashboard-duty-time {
+    color: var(--mui-text-secondary);
+    font-size: 0.75rem;
+}
+
+.dashboard-duty-sep {
+    color: var(--mui-text-disabled);
+}
+
+.dashboard-duty-action {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-duty-bar {
+        margin-top: -8px;
+        padding: 12px 16px;
+    }
+
+    .dashboard-duty-main {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-duty-action {
+        width: 100%;
+    }
+}
