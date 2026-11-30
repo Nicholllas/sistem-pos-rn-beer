@@ -474,12 +474,29 @@
                 </nav>
             </div>
 
-            <div class="sidebar-footer">
-                <span class="sidebar-footer-status"></span>
+            @php
+                $initialCheckedAt = now()->format('H:i:s');
+            @endphp
+            <div class="sidebar-footer is-online" data-sidebar-status
+                data-health-url="{{ route('admin.system.health') }}"
+                data-initial-time="{{ $initialCheckedAt }}">
+                <button type="button" class="sidebar-status-trigger" data-status-refresh
+                    aria-live="polite" title="Klik untuk cek ulang koneksi ke server &amp; database">
+                    <span class="sidebar-footer-status" aria-hidden="true"></span>
 
-                <div>
-                    <strong>Sistem aktif</strong>
-                    <small>RNBeer POS</small>
+                    <span class="sidebar-status-copy">
+                        <strong data-status-label>Server terhubung</strong>
+                        <small data-status-meta>DB aktif &middot; {{ $initialCheckedAt }}</small>
+                    </span>
+                </button>
+
+                <div class="sidebar-footer-actions">
+                    <a href="{{ route('admin.system.print-test') }}"
+                        class="sidebar-print-shortcut {{ request()->routeIs('admin.system.print-test') ? 'is-active' : '' }}"
+                        title="Buka halaman uji cetak struk lewat dialog browser">
+                        <span class="material-symbols-outlined" aria-hidden="true">print</span>
+                        <span class="sidebar-print-shortcut-label">Test Print</span>
+                    </a>
                 </div>
             </div>
         </aside>

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SaleController;
 use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Models\User;
@@ -64,6 +65,12 @@ Route::middleware('auth')
         Route::middleware('role:admin,supervisor,cashier')->group(function () {
             Route::get('/dashboard', [DashboardController::class, 'index'])
                 ->name('dashboard');
+
+            Route::get('/system/health', [SystemController::class, 'health'])
+                ->name('system.health');
+
+            Route::get('/system/print-test', [SystemController::class, 'printTest'])
+                ->name('system.print-test');
 
             // Sales
             Route::get('/sales/pos', [SaleController::class, 'pos'])

@@ -6,6 +6,7 @@ import "./admin/crud.js";
 import "./admin/purchases.js";
 import "./admin/inventory.js";
 import "./admin/sidebar.js";
+import "./admin/sidebar-status.js";
 import { registerSalesTrafficChart } from "./admin/dashboard-traffic.js";
 import { registerProductPricingCalculator } from "./admin/product-pricing.js";
 

@@ -64,10 +64,9 @@ function isInsideVisibleArea(activeLink, scrollContainer) {
     const safeTop = containerRect.top + 12;
 
     /*
-     * Beri jarak bawah agar menu aktif tidak tertutup
-     * card "Sistem Aktif" yang berada di bawah sidebar.
+     * Beri sedikit ruang aman dari tepi bawah area scroll sidebar.
      */
-    const safeBottom = containerRect.bottom - 88;
+    const safeBottom = containerRect.bottom - 12;
 
     return activeRect.top >= safeTop && activeRect.bottom <= safeBottom;
 }
@@ -97,7 +96,7 @@ function scrollSidebarToActiveMenu({ behavior = "auto", force = false } = {}) {
 
     const activeOffset = activeRect.top - containerRect.top;
 
-    const availableHeight = scrollContainer.clientHeight - 88;
+    const availableHeight = scrollContainer.clientHeight;
 
     /*
      * Posisikan menu aktif mendekati tengah area sidebar

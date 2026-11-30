@@ -1,12 +1,18 @@
 /* MUI NAVIGATION DRAWER (SIDEBAR) */
 
 .app-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
     background: #111827 !important; /* Material Dark Drawer */
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: var(--mui-shadow-4);
 }
 
 .sidebar-brand {
+    flex-shrink: 0;
     height: 56px;
     background: #0b1120;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -64,8 +70,13 @@
     text-transform: uppercase;
 }
 
-.sidebar-wrapper {
-    padding: 8px 8px 60px;
+.app-sidebar .sidebar-wrapper {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    padding: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .sidebar-menu .nav-header {
@@ -152,39 +163,138 @@
 }
 
 .sidebar-footer {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
+    position: relative;
+    flex-shrink: 0;
+    margin: 8px;
+    padding: 8px 10px;
+    background: #0b1120;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--mui-radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-status-trigger {
+    width: 100%;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background: rgba(17, 24, 39, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--mui-radius-sm);
+    gap: 9px;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    transition: background-color 140ms ease;
+}
+
+.sidebar-status-trigger:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-status-trigger:focus-visible,
+.sidebar-print-shortcut:focus-visible {
+    outline: 2px solid #90caf9;
+    outline-offset: 2px;
 }
 
 .sidebar-footer-status {
-    width: 7px;
-    height: 7px;
-    background: #4caf50;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
     border-radius: 50%;
-    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+    background: #9ca3af;
 }
 
-.sidebar-footer div {
+.sidebar-footer.is-online .sidebar-footer-status {
+    background: #4caf50;
+}
+
+.sidebar-footer.is-checking .sidebar-footer-status {
+    background: #f59e0b;
+}
+
+.sidebar-footer.is-offline .sidebar-footer-status {
+    background: #ef4444;
+}
+
+.sidebar-status-copy {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .sidebar-footer strong {
     color: #f3f4f6;
-    font-size: 0.8125rem;
-    font-weight: 500;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    line-height: 1.25;
 }
 
 .sidebar-footer small {
     color: #9ca3af;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-footer-actions {
+    padding-top: 7px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-print-shortcut {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
     font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sidebar-print-shortcut:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+.sidebar-print-shortcut.is-active {
+    background: rgba(25, 118, 210, 0.25);
+    border-color: rgba(144, 202, 249, 0.45);
+    color: #90caf9;
+}
+
+.sidebar-print-shortcut .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.sidebar-collapse .app-sidebar:not(:hover) .sidebar-footer {
+    margin: 6px;
+    padding: 6px;
+    align-items: center;
+}
+
+.sidebar-collapse .app-sidebar:not(:hover) .sidebar-status-copy,
+.sidebar-collapse .app-sidebar:not(:hover) .sidebar-print-shortcut-label {
+    display: none;
+}
+
+.sidebar-collapse .app-sidebar:not(:hover) .sidebar-status-trigger {
+    justify-content: center;
+}
+
+.sidebar-collapse .app-sidebar:not(:hover) .sidebar-footer-actions {
+    width: 100%;
 }
