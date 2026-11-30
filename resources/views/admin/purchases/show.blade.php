@@ -10,6 +10,10 @@
     </a>
 
     @if ($purchase->status === 'completed')
+        <a href="{{ route('admin.purchases.print-labels', $purchase) }}" class="btn btn-outline-primary">
+            Cetak Label QR Batch
+        </a>
+
         <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#voidPurchaseModal">
             Void Pembelian
         </button>
@@ -224,19 +228,23 @@
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table crud-table purchase-detail-table align-middle mb-0">
+                        <table class="table crud-table is-dense purchase-detail-table align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th>Produk</th>
-                                    <th>Kategori</th>
+                                    <th>Batch FIFO</th>
                                     <th>Qty</th>
                                     <th>Harga Modal</th>
                                     <th>Subtotal</th>
+                                    <th class="text-end">Label</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 @forelse ($purchase->items as $item)
+                                    @php
+                                        $itemBatch = $item->stockBatches->first();
+                                    @endphp
                                     <tr>
                                         <td>
                                             <div class="purchase-product-cell">
@@ -245,19 +253,27 @@
                                                 </strong>
 
                                                 <span>
-                                                    SKU {{ $item->product?->sku ?? '-' }}
+                                                    SKU {{ $item->product?->sku ?? '-' }} · {{ $item->product?->category?->name ?? 'Tanpa kategori' }}
                                                 </span>
-
-                                                <small>
-                                                    Item pembelian
-                                                </small>
                                             </div>
                                         </td>
 
                                         <td>
-                                            <span class="crud-neutral-badge">
-                                                {{ $item->product?->category?->name ?? 'Tanpa kategori' }}
-                                            </span>
+                                            @if ($itemBatch)
+                                                @php
+                                                    $boxMeta = $itemBatch->boxStatusMeta();
+                                                @endphp
+                                                <div class="crud-cell-stack">
+                                                    <a href="{{ route('admin.inventory.batches.show', $itemBatch) }}" class="fw-semibold text-decoration-none">
+                                                        Batch #{{ $itemBatch->id }}
+                                                    </a>
+                                                    <small class="text-muted">
+                                                        Kardus: {{ $itemBatch->qtyInWarehouseBox() }} · Display: {{ $itemBatch->qtyOnDisplay() }}
+                                                    </small>
+                                                </div>
+                                            @else
+                                                <span class="crud-neutral-badge">-</span>
+                                            @endif
                                         </td>
 
                                         <td>
@@ -289,10 +305,25 @@
                                                 <small>subtotal item</small>
                                             </div>
                                         </td>
+
+                                        <td class="text-end">
+                                            @if ($itemBatch)
+                                                <div class="crud-actions">
+                                                    <a href="{{ route('admin.inventory.batches.show', $itemBatch) }}" class="btn btn-sm btn-outline-secondary">
+                                                        Detail
+                                                    </a>
+                                                    @if ($purchase->status === 'completed')
+                                                        <a href="{{ route('admin.inventory.batches.print-label', $itemBatch) }}" class="btn btn-sm btn-outline-primary">
+                                                            Label QR
+                                                        </a>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5">
+                                        <td colspan="6">
                                             <div class="crud-empty-state">
                                                 <strong>Tidak ada item pembelian</strong>
 

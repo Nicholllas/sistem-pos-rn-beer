@@ -316,17 +316,15 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table fifo-batch-table align-middle mb-0">
+                <table class="table crud-table is-dense fifo-batch-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Produk</th>
-                            <th>Batch</th>
+                            <th>Produk &amp; Batch</th>
                             <th>Sumber</th>
                             <th>Pemakaian FIFO</th>
-                            <th>Harga Modal</th>
-                            <th>Nilai Tersisa</th>
-                            <th>Status</th>
-                            <th>Dibuat Oleh</th>
+                            <th>Modal &amp; Nilai Sisa</th>
+                            <th>Status &amp; Posisi</th>
+                            <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
 
@@ -359,17 +357,17 @@
                                 $batchStatus = match (true) {
                                     $qtyRemaining <= 0 => [
                                         'label' => 'Habis',
-                                        'class' => 'is-empty',
+                                        'class' => 'is-muted',
                                     ],
 
                                     $qtyRemaining < $qtyIn => [
                                         'label' => 'Sebagian Terpakai',
-                                        'class' => 'is-partial',
+                                        'class' => 'is-warning',
                                     ],
 
                                     default => [
                                         'label' => 'Aktif',
-                                        'class' => 'is-active',
+                                        'class' => 'is-success',
                                     ],
                                 };
                             @endphp
@@ -383,25 +381,13 @@
                                             {{ $batch->product?->name ?? 'Produk tidak ditemukan' }}
                                         </strong>
 
-                                        <span>
-                                            SKU {{ $batch->product?->sku ?? '-' }}
+                                        <span class="tnum">
+                                            Batch #{{ $batch->id }} &middot; {{ $batch->batch_date?->format('d M Y') ?? '-' }}
                                         </span>
 
                                         <small>
-                                            {{ $batch->product?->category?->name ?? 'Tanpa kategori' }}
+                                            SKU {{ $batch->product?->sku ?? '-' }} &middot; {{ $batch->product?->category?->name ?? 'Tanpa kategori' }}
                                         </small>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="fifo-batch-identity">
-                                        <strong>
-                                            Batch #{{ $batch->id }}
-                                        </strong>
-
-                                        <span>
-                                            {{ $batch->batch_date?->format('d M Y') ?? '-' }}
-                                        </span>
                                     </div>
                                 </td>
 
@@ -455,53 +441,45 @@
                                 </td>
 
                                 <td>
-                                    <div class="fifo-money-cell">
+                                    <div class="fifo-money-cell tnum">
                                         <strong>
-                                            Rp
-                                            {{ number_format($batch->cost_price, 0, ',', '.') }}
+                                            Rp {{ number_format($remainingValue, 0, ',', '.') }}
                                         </strong>
 
                                         <small>
-                                            per unit
+                                            Modal: Rp {{ number_format($batch->cost_price, 0, ',', '.') }}/unit
                                         </small>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <div class="fifo-money-cell">
-                                        <strong>
-                                            Rp
-                                            {{ number_format($remainingValue, 0, ',', '.') }}
-                                        </strong>
-
-                                        <small>
-                                            {{ number_format($qtyRemaining, 0, ',', '.') }}
-                                            unit
+                                    <div class="crud-cell-stack">
+                                        <span class="crud-status {{ $batchStatus['class'] }}">
+                                            {{ $batchStatus['label'] }}
+                                        </span>
+                                        <small class="text-muted tnum">
+                                            Kardus: {{ number_format($batch->qtyInWarehouseBox(), 0, ',', '.') }} &middot; Display: {{ number_format($batch->qtyOnDisplay(), 0, ',', '.') }}
+                                        </small>
+                                        <small class="text-muted">
+                                            Oleh: {{ $batch->createdBy?->name ?? '-' }}
                                         </small>
                                     </div>
                                 </td>
 
-                                <td>
-                                    <span class="fifo-status-badge {{ $batchStatus['class'] }}">
-                                        {{ $batchStatus['label'] }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <div class="crud-audit-cell">
-                                        <strong>
-                                            {{ $batch->createdBy?->name ?? '-' }}
-                                        </strong>
-
-                                        <small>
-                                            {{ $batch->created_at?->format('d M Y H:i') ?? '-' }}
-                                        </small>
+                                <td class="text-end">
+                                    <div class="crud-actions">
+                                        <a href="{{ route('admin.inventory.batches.show', $batch) }}" class="btn btn-sm btn-outline-secondary">
+                                            Detail
+                                        </a>
+                                        <a href="{{ route('admin.inventory.batches.print-label', $batch) }}" class="btn btn-sm btn-outline-primary">
+                                            Label QR
+                                        </a>
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
 
                                         @if ($hasActiveFilters)
@@ -539,7 +517,7 @@
                     @if ($batches->count() > 0)
                         <tfoot>
                             <tr>
-                                <th colspan="3">
+                                <th colspan="2">
                                     Total halaman ini
                                 </th>
 
@@ -568,9 +546,7 @@
                                     </div>
                                 </th>
 
-                                <th></th>
-
-                                <th>
+                                <th class="tnum">
                                     Rp
                                     {{ number_format($pageRemainingValue, 0, ',', '.') }}
                                 </th>

@@ -69,6 +69,8 @@
 
         $isBatchActive = request()->routeIs('admin.inventory.batches');
 
+        $isDisplayRestockActive = request()->routeIs('admin.inventory.display-restock');
+
         $isFinanceDashboardActive = request()->routeIs('admin.finance.dashboard');
 
         $isFinanceReconciliationActive = request()->routeIs('admin.finance.reconciliation.*');
@@ -292,9 +294,7 @@
                                     <p>Shift & Rekonsiliasi Kas</p>
                                 </a>
                             </li>
-                        @endif
 
-                        @if ($authUser->role === 'admin')
                             <li class="nav-item">
                                 <a href="{{ route('admin.purchases.create') }}"
                                     class="nav-link {{ $isPurchaseCreateActive ? 'active' : '' }}"
@@ -313,10 +313,22 @@
                                 </a>
                             </li>
 
-                            <li class="nav-header">
-                                INVENTORY
-                            </li>
+                        @endif
 
+                        <li class="nav-header">
+                            INVENTORY
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('admin.inventory.display-restock') }}"
+                                class="nav-link {{ $isDisplayRestockActive ? 'active' : '' }}"
+                                @if ($isDisplayRestockActive) aria-current="page" @endif>
+                                <span class="material-symbols-outlined nav-icon">kitchen</span>
+                                <p>Restock Display</p>
+                            </a>
+                        </li>
+
+                        @if ($authUser->isSupervisorOrAdmin())
                             <li class="nav-item">
                                 <a href="{{ route('admin.inventory.stock-in') }}"
                                     class="nav-link {{ $isStockInActive ? 'active' : '' }}"
@@ -361,6 +373,9 @@
                                     <p>Batch FIFO</p>
                                 </a>
                             </li>
+                        @endif
+
+                        @if ($authUser->role === 'admin')
 
                             <li class="nav-header">
                                 FINANCE

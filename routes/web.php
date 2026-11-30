@@ -94,6 +94,30 @@ Route::middleware('auth')
             Route::get('/shifts/{shift}/summary', [CashierShiftController::class, 'summary'])
                 ->name('shifts.summary');
 
+            // Batch FIFO QR Scan & Restock Display (Kasir, Supervisor, Admin)
+            Route::get('/inventory/display-restock', [InventoryController::class, 'displayRestock'])
+                ->name('inventory.display-restock');
+
+            Route::get('/inventory/batches/{batch}', [InventoryController::class, 'showBatch'])
+                ->whereNumber('batch')
+                ->name('inventory.batches.show');
+
+            Route::post('/inventory/batches/{batch}/transfer-to-display', [InventoryController::class, 'transferBatchToDisplay'])
+                ->whereNumber('batch')
+                ->name('inventory.batches.transfer-to-display');
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Supervisor & Admin
+        |--------------------------------------------------------------------------
+        */
+
+        Route::middleware('role:admin,supervisor')->group(function () {
+            // Shift Monitoring & Tutup Shift Kasir
+            Route::get('/shifts', [CashierShiftController::class, 'index'])
+                ->name('shifts.index');
+
             // Inventory
             Route::get('/inventory/stock-in', [InventoryController::class, 'stockIn'])
                 ->name('inventory.stock-in');
@@ -116,6 +140,29 @@ Route::middleware('auth')
             Route::get('/inventory/batches', [InventoryController::class, 'batches'])
                 ->name('inventory.batches');
 
+            Route::get('/inventory/batches/{batch}/print-label', [InventoryController::class, 'printBatchLabel'])
+                ->whereNumber('batch')
+                ->name('inventory.batches.print-label');
+
+            // Purchases (Pembelian Stok)
+            Route::get('/purchases', [PurchaseController::class, 'index'])
+                ->name('purchases.index');
+
+            Route::get('/purchases/create', [PurchaseController::class, 'create'])
+                ->name('purchases.create');
+
+            Route::post('/purchases', [PurchaseController::class, 'store'])
+                ->name('purchases.store');
+
+            Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])
+                ->name('purchases.show');
+
+            Route::get('/purchases/{purchase}/print-labels', [PurchaseController::class, 'printLabels'])
+                ->name('purchases.print-labels');
+
+            Route::put('/purchases/{purchase}/void', [PurchaseController::class, 'void'])
+                ->name('purchases.void');
+
             // Reports
             Route::get('/reports/sales', [ReportController::class, 'sales'])
                 ->name('reports.sales');
@@ -134,34 +181,6 @@ Route::middleware('auth')
 
             Route::get('/reports/purchases/export', [ReportController::class, 'exportPurchases'])
                 ->name('reports.purchases.export');
-
-            // Purchases
-            Route::get('/purchases', [PurchaseController::class, 'index'])
-                ->name('purchases.index');
-
-            Route::get('/purchases/create', [PurchaseController::class, 'create'])
-                ->name('purchases.create');
-
-            Route::post('/purchases', [PurchaseController::class, 'store'])
-                ->name('purchases.store');
-
-            Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])
-                ->name('purchases.show');
-
-            Route::put('/purchases/{purchase}/void', [PurchaseController::class, 'void'])
-                ->name('purchases.void');
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Supervisor & Admin
-        |--------------------------------------------------------------------------
-        */
-
-        Route::middleware('role:admin,supervisor')->group(function () {
-            // Shift Monitoring & Tutup Shift Kasir
-            Route::get('/shifts', [CashierShiftController::class, 'index'])
-                ->name('shifts.index');
         });
 
         /*
@@ -182,6 +201,7 @@ Route::middleware('auth')
                 ->name('categories.restore');
 
             // Products
+
             Route::resource('products', ProductController::class)
                 ->except(['show']);
 

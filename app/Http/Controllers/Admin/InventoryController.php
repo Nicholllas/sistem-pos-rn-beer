@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockBatch;
+use App\Models\StockBatchTransfer;
 use App\Models\StockMovement;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -390,7 +393,7 @@ class InventoryController extends Controller
             'sale_void' => 'Void Penjualan',
         ];
 
-        $query = StockBatch::with(['product.category', 'createdBy'])
+        $query = StockBatch::with(['product.category', 'createdBy', 'boxUpdatedBy'])
             ->when(! empty($validated['product_id']), fn ($q) => $q->where('product_id', $validated['product_id']))
             ->when(! empty($validated['source_type']), fn ($q) => $q->where('source_type', $validated['source_type']))
             ->when(! empty($validated['status']), function ($q) use ($validated) {
@@ -417,6 +420,10 @@ class InventoryController extends Controller
 
         $batches = $query->orderByDesc('batch_date')->orderByDesc('id')->paginate(15)->withQueryString();
 
+        $batches->getCollection()
+            ->where('source_type', 'purchase')
+            ->load('purchaseItem.purchase');
+
         return view('admin.inventory.batches', compact(
             'batches',
             'products',
@@ -427,6 +434,313 @@ class InventoryController extends Controller
             'totalRemainingQty',
             'totalRemainingValue',
         ));
+    }
+
+    public function displayRestock(Request $request)
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'focus' => ['nullable', Rule::in(['with_warehouse', 'needs_display', 'low_display', 'all'])],
+        ]);
+
+        $focus = $validated['focus'] ?? 'with_warehouse';
+        $search = trim((string) ($validated['search'] ?? ''));
+        $categoryId = ! empty($validated['category_id']) ? (int) $validated['category_id'] : null;
+
+        $categories = Category::orderBy('name')->get(['id', 'name']);
+
+        $allActiveProducts = Product::with('category')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        $batchesByProduct = StockBatch::query()
+            ->whereIn('product_id', $allActiveProducts->pluck('id'))
+            ->where('qty_remaining', '>', 0)
+            ->orderBy('batch_date')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('product_id');
+
+        $needsDisplayCount = 0;
+        $lowDisplayCount = 0;
+        $totalDisplayUnits = 0;
+        $totalWarehouseUnits = 0;
+
+        $rows = $allActiveProducts->map(function (Product $product) use (
+            $batchesByProduct,
+            &$needsDisplayCount,
+            &$lowDisplayCount,
+            &$totalDisplayUnits,
+            &$totalWarehouseUnits
+        ) {
+            $batches = $batchesByProduct->get($product->id, collect());
+            $displayStock = (int) $batches->sum(fn (StockBatch $batch) => $batch->qtyOnDisplay());
+            $warehouseStock = (int) $batches->sum(fn (StockBatch $batch) => $batch->qtyInWarehouseBox());
+            $warehouseBatches = $batches->filter(fn (StockBatch $batch) => $batch->qtyInWarehouseBox() > 0)->values();
+
+            /** @var StockBatch|null $priorityBatch */
+            $priorityBatch = $warehouseBatches->first();
+
+            $totalDisplayUnits += $displayStock;
+            $totalWarehouseUnits += $warehouseStock;
+
+            $isEmptyDisplay = $displayStock === 0 && $warehouseStock > 0;
+            $isLowDisplay = $displayStock > 0 && $displayStock <= (int) $product->minimum_stock && $warehouseStock > 0;
+
+            if ($isEmptyDisplay) {
+                $needsDisplayCount++;
+            }
+
+            if ($isLowDisplay) {
+                $lowDisplayCount++;
+            }
+
+            return [
+                'product' => $product,
+                'total_stock' => (int) $product->stock,
+                'display_stock' => $displayStock,
+                'warehouse_stock' => $warehouseStock,
+                'priority_batch' => $priorityBatch,
+                'priority_box_qty' => $priorityBatch ? $priorityBatch->qtyInWarehouseBox() : 0,
+                'warehouse_batches_count' => $warehouseBatches->count(),
+                'is_empty_display' => $isEmptyDisplay,
+                'is_low_display' => $isLowDisplay,
+            ];
+        });
+
+        $filtered = $rows
+            ->filter(function (array $row) use ($focus, $search, $categoryId) {
+                /** @var Product $product */
+                $product = $row['product'];
+
+                if ($categoryId !== null && (int) $product->category_id !== $categoryId) {
+                    return false;
+                }
+
+                if ($search !== '') {
+                    $needle = mb_strtolower($search);
+                    $haystackName = mb_strtolower((string) $product->name);
+                    $haystackSku = mb_strtolower((string) ($product->sku ?? ''));
+
+                    if (! str_contains($haystackName, $needle) && ! str_contains($haystackSku, $needle)) {
+                        return false;
+                    }
+                }
+
+                return match ($focus) {
+                    'needs_display' => $row['is_empty_display'],
+                    'low_display' => $row['warehouse_stock'] > 0 && ($row['is_empty_display'] || $row['is_low_display']),
+                    'with_warehouse' => $row['warehouse_stock'] > 0,
+                    default => $row['total_stock'] > 0 || $row['warehouse_stock'] > 0,
+                };
+            })
+            ->sortBy(function (array $row) {
+                $priorityRank = match (true) {
+                    $row['is_empty_display'] => 0,
+                    $row['is_low_display'] => 1,
+                    $row['warehouse_stock'] > 0 => 2,
+                    default => 3,
+                };
+
+                return [
+                    $priorityRank,
+                    $row['display_stock'],
+                    mb_strtolower((string) $row['product']->name),
+                ];
+            })
+            ->values();
+
+        $perPage = 15;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $pagedItems = $filtered->forPage($currentPage, $perPage)->values();
+
+        $items = new LengthAwarePaginator(
+            $pagedItems,
+            $filtered->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => route('admin.inventory.display-restock'),
+                'query' => $request->query(),
+            ]
+        );
+
+        return view('admin.inventory.display-restock', compact(
+            'items',
+            'categories',
+            'focus',
+            'needsDisplayCount',
+            'lowDisplayCount',
+            'totalDisplayUnits',
+            'totalWarehouseUnits'
+        ));
+    }
+
+    public function showBatch(StockBatch $batch)
+    {
+        $batch->load([
+            'product.category',
+            'createdBy',
+            'boxUpdatedBy',
+            'transfers.createdBy',
+        ]);
+
+        if ($batch->source_type === 'purchase' && $batch->source_id) {
+            $batch->load('purchaseItem.purchase.supplier');
+        }
+
+        $blockingBatches = $batch->blockingOlderWarehouseBatches();
+
+        $activeProductBatches = StockBatch::query()
+            ->where('product_id', $batch->product_id)
+            ->where('qty_remaining', '>', 0)
+            ->orderBy('batch_date')
+            ->orderBy('id')
+            ->get();
+
+        $canViewCost = Auth::user()->isSupervisorOrAdmin();
+
+        return view('admin.inventory.batch-show', compact(
+            'batch',
+            'blockingBatches',
+            'activeProductBatches',
+            'canViewCost',
+        ));
+    }
+
+    public function transferBatchToDisplay(Request $request, StockBatch $batch)
+    {
+        $request->merge(['note' => $this->normalizeNote($request->input('note'))]);
+
+        $validated = $request->validate([
+            'qty' => ['required', 'integer', 'min:1'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ], [
+            'qty.required' => 'Jumlah unit yang diambil ke display wajib diisi.',
+            'qty.integer' => 'Jumlah unit harus berupa bilangan bulat.',
+            'qty.min' => 'Minimal ambil 1 unit untuk dipindah ke display.',
+        ]);
+
+        $result = DB::transaction(function () use ($request, $batch, $validated) {
+            $lockedBatch = StockBatch::query()
+                ->with('product')
+                ->whereKey($batch->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Lock all active FIFO batches of the same product to prevent concurrent queue bypass
+            StockBatch::query()
+                ->where('product_id', $lockedBatch->product_id)
+                ->where('qty_remaining', '>', 0)
+                ->lockForUpdate()
+                ->get();
+
+            $blockingBatches = $lockedBatch->blockingOlderWarehouseBatches();
+
+            if ($blockingBatches->isNotEmpty()) {
+                $oldest = $blockingBatches->first();
+
+                throw ValidationException::withMessages([
+                    'qty' => sprintf(
+                        'Blokir FIFO: Masih ada Batch #%d (Tgl %s, sisa %d unit di dalam kardus gudang). Habiskan dus batch tersebut terlebih dahulu sebelum membuka Batch #%d.',
+                        $oldest->id,
+                        $oldest->batch_date?->format('d/m/Y') ?? '-',
+                        $oldest->qtyInWarehouseBox(),
+                        $lockedBatch->id
+                    ),
+                ]);
+            }
+
+            $availableInBox = $lockedBatch->qtyInWarehouseBox();
+
+            if ($availableInBox <= 0) {
+                throw ValidationException::withMessages([
+                    'qty' => "Dus Batch #{$lockedBatch->id} sudah habis. Seluruh unit telah dipindahkan ke display atau terjual.",
+                ]);
+            }
+
+            $qty = (int) $validated['qty'];
+
+            if ($qty > $availableInBox) {
+                throw ValidationException::withMessages([
+                    'qty' => "Jumlah pengambilan ({$qty} unit) melebihi sisa stok di dalam kardus ({$availableInBox} unit).",
+                ]);
+            }
+
+            $newTaken = $lockedBatch->effectiveTakenFromBox() + $qty;
+            $remainingInBox = max(0, (int) $lockedBatch->qty_in - $newTaken);
+
+            $lockedBatch->update([
+                'qty_taken_from_box' => $newTaken,
+                'box_opened_at' => $lockedBatch->box_opened_at ?? now(),
+                'box_emptied_at' => $remainingInBox === 0 ? now() : null,
+                'box_updated_by' => Auth::id(),
+            ]);
+
+            StockBatchTransfer::create([
+                'stock_batch_id' => $lockedBatch->id,
+                'qty' => $qty,
+                'direction' => 'to_display',
+                'note' => $validated['note'] ?? null,
+                'created_by' => Auth::id(),
+            ]);
+
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'module' => 'Inventory',
+                'action' => 'box_to_display',
+                'description' => sprintf(
+                    'Ambil %d unit %s dari Batch #%d ke display (Sisa kardus: %d unit)',
+                    $qty,
+                    $lockedBatch->product?->name ?? 'Produk',
+                    $lockedBatch->id,
+                    $remainingInBox
+                ),
+                'ip_address' => $request->ip(),
+            ]);
+
+            return [
+                'qty' => $qty,
+                'remaining_in_box' => $remainingInBox,
+                'on_display' => $lockedBatch->qtyOnDisplay(),
+            ];
+        });
+
+        $message = $result['remaining_in_box'] === 0
+            ? "Berhasil mengambil {$result['qty']} unit ke display. Status dus Batch #{$batch->id} sekarang DUS HABIS."
+            : "Berhasil mengambil {$result['qty']} unit ke display. Sisa di kardus: {$result['remaining_in_box']} unit, di display: {$result['on_display']} unit.";
+
+        if ($request->input('redirect_to') === 'display-restock') {
+            return redirect()
+                ->to(url()->previous() ?: route('admin.inventory.display-restock'))
+                ->with('success', $message);
+        }
+
+        return redirect()
+            ->route('admin.inventory.batches.show', $batch)
+            ->with('success', $message);
+    }
+
+    public function printBatchLabel(StockBatch $batch)
+    {
+        $batch->load(['product.category']);
+
+        if ($batch->source_type === 'purchase' && $batch->source_id) {
+            $batch->load('purchaseItem.purchase.supplier');
+        }
+
+        $purchase = $batch->sourcePurchase();
+
+        $labels = collect([[
+            'batch' => $batch,
+            'product' => $batch->product,
+            'purchase' => $purchase,
+            'qrSvg' => StockBatch::generateQrSvg(route('admin.inventory.batches.show', $batch)),
+        ]]);
+
+        return view('admin.inventory.batch-labels', compact('labels', 'purchase', 'batch'));
     }
 
     private function reduceFifoBatchesForAdjustment(Product $product, int $qty): array

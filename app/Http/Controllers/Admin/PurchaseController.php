@@ -163,7 +163,7 @@ class PurchaseController extends Controller
             'items.*.cost_price.min' => 'Harga modal tidak boleh minus.',
         ]);
 
-        DB::transaction(function () use ($validated) {
+        $purchase = DB::transaction(function () use ($validated) {
             $purchaseNumber = $this->generatePurchaseNumber();
 
             /*
@@ -317,13 +317,15 @@ class PurchaseController extends Controller
             $this->financePostingService->postPurchase(
                 $purchase
             );
+
+            return $purchase;
         });
 
         return redirect()
-            ->route('admin.purchases.index')
+            ->route('admin.purchases.show', $purchase)
             ->with(
                 'success',
-                'Pembelian stok berhasil disimpan, batch FIFO sudah dibuat, dan saldo Finance sudah diperbarui.'
+                'Pembelian stok berhasil disimpan, batch FIFO sudah dibuat, dan label QR siap dicetak.'
             );
     }
 
@@ -333,6 +335,7 @@ class PurchaseController extends Controller
             'supplier',
             'financeAccount',
             'items.product.category',
+            'items.stockBatches',
             'createdBy',
             'updatedBy',
             'voidedBy',
@@ -342,6 +345,30 @@ class PurchaseController extends Controller
             'admin.purchases.show',
             compact('purchase')
         );
+    }
+
+    public function printLabels(Purchase $purchase)
+    {
+        $purchase->load([
+            'supplier',
+            'items.product.category',
+            'items.stockBatches',
+        ]);
+
+        $labels = $purchase->items
+            ->flatMap(function ($item) use ($purchase) {
+                return $item->stockBatches->map(function ($batch) use ($item, $purchase) {
+                    return [
+                        'batch' => $batch,
+                        'product' => $item->product,
+                        'purchase' => $purchase,
+                        'qrSvg' => StockBatch::generateQrSvg(route('admin.inventory.batches.show', $batch)),
+                    ];
+                });
+            })
+            ->values();
+
+        return view('admin.inventory.batch-labels', compact('labels', 'purchase'));
     }
 
     public function void(
@@ -418,6 +445,9 @@ class PurchaseController extends Controller
 
                 $batch->update([
                     'qty_remaining' => 0,
+                    'qty_taken_from_box' => $batch->qty_in,
+                    'box_emptied_at' => now(),
+                    'box_updated_by' => Auth::id(),
                 ]);
 
                 $product->update([
