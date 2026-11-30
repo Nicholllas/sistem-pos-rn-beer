@@ -1,7 +1,8 @@
 /* MUI USER TABLE (DENSE & CLEAN) */
 
 .user-crud-table {
-    min-width: 900px;
+    width: 100%;
+    min-width: 0;
 }
 
 .user-record-cell {

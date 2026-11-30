@@ -372,7 +372,7 @@
                         <div class="alert alert-warning mb-3" id="adminCloseShiftSummary"></div>
                         <div class="mb-3">
                             <label for="admin_actual_cash" class="form-label fw-bold">Uang Fisik di Laci (Rp) <span class="crud-required">*</span></label>
-                            <input type="number" name="actual_cash" id="admin_actual_cash" class="form-control crud-form-control"
+                            <input type="number" name="actual_cash" id="admin_actual_cash" class="form-control crud-form-control js-currency-input"
                                 min="0" step="1" placeholder="Masukkan total hitungan uang fisik..." required>
                         </div>
                         <div class="mb-0">
@@ -404,7 +404,11 @@
                     adminCloseForm.action = button.dataset.action;
                     adminCloseSummary.textContent =
                         `Shift #${button.dataset.shiftId} (${button.dataset.cashier}) — Modal Awal: Rp ${button.dataset.startingCash}, Ekspektasi Kas Sistem: Rp ${button.dataset.expectedCash}.`;
-                    adminActualCash.value = '';
+                    if (window.CurrencyInput) {
+                        window.CurrencyInput.set(adminActualCash, '');
+                    } else {
+                        adminActualCash.value = '';
+                    }
                     adminClosingNotes.value = '';
                 });
             });

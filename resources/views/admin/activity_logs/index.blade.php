@@ -107,7 +107,7 @@
 
             <div class="crud-panel-body is-flush">
                 <div class="table-responsive">
-                    <table class="table crud-table table-hover">
+                    <table class="table crud-table is-dense table-hover">
                         <thead>
                             <tr>
                                 <th>Waktu</th>

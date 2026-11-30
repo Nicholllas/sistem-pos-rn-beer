@@ -287,14 +287,12 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table stock-log-table align-middle mb-0">
+                <table class="table crud-table is-dense stock-log-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Waktu</th>
-                            <th>Produk</th>
-                            <th>Kategori</th>
-                            <th>Jenis</th>
-                            <th>Perubahan</th>
+                            <th>Produk &amp; Kategori</th>
+                            <th>Jenis &amp; Perubahan</th>
                             <th>Pergerakan Stok</th>
                             <th>User</th>
                             <th>Catatan</th>
@@ -317,11 +315,11 @@
                                     default => ucfirst($movement->type ?? 'Lainnya'),
                                 };
 
-                                $movementClass = match ($movement->type) {
-                                    'in' => 'is-in',
-                                    'out' => 'is-out',
-                                    'adjust', 'adjustment' => 'is-adjustment',
-                                    default => 'is-default',
+                                $movementStatusClass = match ($movement->type) {
+                                    'in' => 'is-success',
+                                    'out' => 'is-danger',
+                                    'adjust', 'adjustment' => 'is-warning',
+                                    default => 'is-muted',
                                 };
 
                                 $differenceClass = match (true) {
@@ -338,7 +336,7 @@
 
                             <tr>
                                 <td>
-                                    <div class="stock-log-date">
+                                    <div class="stock-log-date tnum">
                                         <strong>
                                             {{ $movement->created_at?->format('d M Y') ?? '-' }}
                                         </strong>
@@ -356,36 +354,29 @@
                                         </strong>
 
                                         <span>
-                                            SKU {{ $movement->product?->sku ?? '-' }}
+                                            SKU {{ $movement->product?->sku ?? '-' }} &middot; {{ $movement->product?->category?->name ?? '-' }}
                                         </span>
 
                                         <small>
-                                            Produk #{{ $movement->product_id ?? '-' }}
-                                            · Log #{{ $movement->id }}
+                                            Log #{{ $movement->id }}
                                         </small>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <span class="crud-neutral-badge">
-                                        {{ $movement->product?->category?->name ?? '-' }}
-                                    </span>
+                                    <div class="crud-cell-stack">
+                                        <span class="crud-status {{ $movementStatusClass }}">
+                                            {{ $movementLabel }}
+                                        </span>
+
+                                        <span class="stock-log-change tnum {{ $differenceClass }}">
+                                            {{ $differenceText }}
+                                        </span>
+                                    </div>
                                 </td>
 
                                 <td>
-                                    <span class="stock-log-type {{ $movementClass }}">
-                                        {{ $movementLabel }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <span class="stock-log-change {{ $differenceClass }}">
-                                        {{ $differenceText }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <div class="stock-log-flow">
+                                    <div class="stock-log-flow tnum">
                                         <div>
                                             <span>Sebelum</span>
 
@@ -428,7 +419,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         <span class="crud-empty-avatar">
                                             L

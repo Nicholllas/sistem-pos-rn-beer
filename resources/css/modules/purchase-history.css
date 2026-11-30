@@ -11,7 +11,8 @@
 }
 
 .purchase-history-table {
-    min-width: 1000px;
+    width: 100%;
+    min-width: 0;
 }
 
 .purchase-history-table tbody tr.is-void {

@@ -16,6 +16,11 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
+    margin-bottom: 24px;
+}
+
+.finance-page .finance-summary-grid {
+    margin-bottom: 0;
 }
 
 .finance-summary-card {
@@ -164,7 +169,8 @@
 }
 
 .finance-table {
-    min-width: 980px;
+    width: 100%;
+    min-width: 0;
 }
 
 .finance-transaction-table-wrap {
@@ -486,9 +492,15 @@
     text-align: right;
 }
 
-.finance-detail-amount > span,
+.finance-detail-amount > span:first-child,
 .finance-detail-amount > strong {
     display: block;
+}
+
+.finance-detail-amount > .crud-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .finance-detail-amount > span:first-child {

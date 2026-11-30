@@ -250,7 +250,7 @@
                                             <span class="input-group-text">Rp</span>
 
                                             <input type="number" name="cost_price" id="cost_price"
-                                                class="form-control crud-form-control
+                                                class="form-control crud-form-control js-currency-input
                                                     @error('cost_price') is-invalid @enderror"
                                                 value="{{ old('cost_price', 0) }}" min="0" step="1"
                                                 required>
@@ -273,7 +273,7 @@
                                             <span class="input-group-text">Rp</span>
 
                                             <input type="number" name="price" id="price"
-                                                class="form-control crud-form-control
+                                                class="form-control crud-form-control js-currency-input
                                                     @error('price') is-invalid @enderror"
                                                 value="{{ old('price', 0) }}" min="0" step="1" required>
                                         </div>

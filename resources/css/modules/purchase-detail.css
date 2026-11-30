@@ -230,7 +230,8 @@
 }
 
 .purchase-detail-page .purchase-detail-table {
-    min-width: 720px;
+    width: 100%;
+    min-width: 0;
 }
 
 .purchase-detail-page .purchase-product-cell {

@@ -31,15 +31,14 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table purchase-history-table align-middle mb-0">
+                <table class="table crud-table is-dense purchase-history-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Pembelian</th>
                             <th>Supplier</th>
                             <th>Total</th>
                             <th>Akun Pembayaran</th>
-                            <th>Status</th>
-                            <th>Diinput Oleh</th>
+                            <th>Status &amp; Audit</th>
                             <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
@@ -125,29 +124,23 @@
                                 </td>
 
                                 <td>
-                                    @if ($purchase->status === 'completed')
-                                        <span class="crud-status is-success">
-                                            Selesai
-                                        </span>
-                                    @elseif ($purchase->status === 'void')
-                                        <span class="crud-status is-danger">
-                                            Void
-                                        </span>
-                                    @else
-                                        <span class="crud-status is-muted">
-                                            {{ ucfirst($purchase->status ?? '-') }}
-                                        </span>
-                                    @endif
-                                </td>
+                                    <div class="crud-cell-stack">
+                                        @if ($purchase->status === 'completed')
+                                            <span class="crud-status is-success">
+                                                Selesai
+                                            </span>
+                                        @elseif ($purchase->status === 'void')
+                                            <span class="crud-status is-danger">
+                                                Void
+                                            </span>
+                                        @else
+                                            <span class="crud-status is-muted">
+                                                {{ ucfirst($purchase->status ?? '-') }}
+                                            </span>
+                                        @endif
 
-                                <td>
-                                    <div class="crud-audit-cell">
-                                        <strong>
+                                        <small class="text-muted">
                                             {{ $purchase->createdBy?->name ?? '-' }}
-                                        </strong>
-
-                                        <small>
-                                            {{ $purchase->created_at?->format('d M Y H:i') ?? '-' }}
                                         </small>
                                     </div>
                                 </td>
@@ -163,7 +156,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         <strong>
                                             Belum ada pembelian stok

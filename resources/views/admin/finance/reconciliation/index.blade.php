@@ -179,12 +179,10 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table finance-table align-middle mb-0">
+                <table class="table crud-table is-dense finance-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Tanggal</th>
-                            <th>Sumber</th>
-                            <th>Status Sumber</th>
+                            <th>Sumber &amp; Tanggal</th>
                             <th class="text-end">Nilai Sumber</th>
                             <th class="text-end">Finance Posted</th>
                             <th class="text-end">Selisih</th>
@@ -211,31 +209,26 @@
 
                             <tr>
                                 <td>
-                                    <div class="crud-audit-cell">
-                                        <strong>{{ \Carbon\Carbon::parse($item->source_date)->format('d M Y') }}</strong>
-                                        <small>{{ \Carbon\Carbon::parse($item->source_date)->format('H:i') }}</small>
+                                    <div class="crud-cell-stack">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <strong>{{ $item->source_number }}</strong>
+                                            <span @class([
+                                                'crud-status',
+                                                'is-success' => $item->source_status === 'completed',
+                                                'is-danger' => $item->source_status === 'void',
+                                            ])>
+                                                {{ $item->source_status === 'completed' ? 'Completed' : 'Void' }}
+                                            </span>
+                                        </div>
+                                        <small class="text-muted tnum">
+                                            {{ \Carbon\Carbon::parse($item->source_date)->format('d M Y H:i') }}
+                                            &middot; {{ $sourceLabels[$item->source_type] ?? $item->source_type }}
+                                            &middot; {{ (int) $item->transaction_count }} trx Finance
+                                        </small>
                                     </div>
                                 </td>
 
-                                <td>
-                                    <div class="finance-transaction-cell">
-                                        <strong>{{ $item->source_number }}</strong>
-                                        <span>{{ $sourceLabels[$item->source_type] ?? $item->source_type }}</span>
-                                        <small>{{ (int) $item->transaction_count }} transaksi Finance</small>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <span @class([
-                                        'crud-status',
-                                        'is-success' => $item->source_status === 'completed',
-                                        'is-danger' => $item->source_status === 'void',
-                                    ])>
-                                        {{ $item->source_status === 'completed' ? 'Completed' : 'Void' }}
-                                    </span>
-                                </td>
-
-                                <td class="text-end">
+                                <td class="text-end tnum">
                                     <strong>Rp {{ number_format($item->source_amount, 0, ',', '.') }}</strong>
                                 </td>
 
@@ -343,7 +336,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         <strong>Data rekonsiliasi tidak ditemukan</strong>
                                         <p>Tidak ada data yang sesuai dengan filter yang diterapkan.</p>

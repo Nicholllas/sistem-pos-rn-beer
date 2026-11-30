@@ -1,4 +1,5 @@
 import Swal from "sweetalert2";
+import { parseCurrencyValue } from "./currency-input.js";
 
 const stockInForm = document.getElementById("stockInForm");
 const stockInSubmitButton = document.getElementById("stockInSubmitButton");
@@ -83,7 +84,7 @@ function updateStockPreview() {
 
     const quantity = Math.max(parseNumber(quantityInput?.value), 0);
 
-    const costPrice = Math.max(parseNumber(costPriceInput?.value), 0);
+    const costPrice = Math.max(parseCurrencyValue(costPriceInput?.value), 0);
 
     const currentStock = product?.stock || 0;
     const finalStock = currentStock + quantity;
@@ -157,7 +158,7 @@ stockInForm?.addEventListener("submit", async function (event) {
 
     const product = getSelectedProduct();
     const quantity = parseNumber(quantityInput?.value);
-    const costPrice = parseNumber(costPriceInput?.value);
+    const costPrice = parseCurrencyValue(costPriceInput?.value);
 
     if (!product) {
         await Swal.fire({

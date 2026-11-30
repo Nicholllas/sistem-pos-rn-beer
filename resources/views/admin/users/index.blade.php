@@ -33,7 +33,7 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table user-crud-table align-middle mb-0">
+                <table class="table crud-table is-dense user-crud-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>User</th>

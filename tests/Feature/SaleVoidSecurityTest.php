@@ -244,5 +244,12 @@ class SaleVoidSecurityTest extends TestCase
             ->assertRedirect(route('admin.sales.receipt', $secondSale));
 
         $this->assertEquals('void', $secondSale->fresh()->status);
+
+        // Verify both completed & voided receipt views render cleanly without Blade section errors
+        $this->actingAs($supervisor)
+            ->get(route('admin.sales.receipt', $secondSale))
+            ->assertOk()
+            ->assertSee('Detail & Struk Penjualan')
+            ->assertSee($secondSale->invoice_number);
     }
 }

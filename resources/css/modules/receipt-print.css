@@ -78,56 +78,108 @@
     margin: 2px 0;
 }
 
-@media print {
-    @page {
-        size: 58mm 210mm;
-        margin: 0;
-    }
+@page thermal58mm {
+    size: 58mm 210mm;
+    margin: 0;
+}
 
+@page shiftReportA4 {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
+@page batchLabelsA4 {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
+@media print {
     html,
     body {
-        width: 58mm !important;
-        min-width: 58mm !important;
-        max-width: 58mm !important;
+        width: auto;
+        min-height: 0 !important;
+        height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #fff !important;
         overflow: visible !important;
-    }
-
-    body {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
 
-    body * {
+    .no-print,
+    .d-print-none,
+    .main-sidebar,
+    .app-sidebar,
+    .app-header,
+    .app-content-header,
+    .app-footer,
+    .app-alert,
+    .content-header,
+    .navbar,
+    .sidebar,
+    footer {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        max-height: 0 !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* =====================================================
+       SCOPE 1: 58mm Thermal Receipt (Sales Receipt Page)
+    ====================================================== */
+    html:has(#receiptArea),
+    body:has(#receiptArea) {
+        page: thermal58mm;
+        width: 58mm !important;
+        min-width: 58mm !important;
+        max-width: 58mm !important;
+    }
+
+    body:has(#receiptArea) * {
         visibility: hidden !important;
     }
 
-    #receiptArea,
-    #receiptArea * {
+    body:has(#receiptArea) #receiptArea,
+    body:has(#receiptArea) #receiptArea * {
         visibility: visible !important;
     }
 
-    .app-wrapper,
-    .app-main,
-    .content-wrapper,
-    .content,
-    .container-fluid,
-    .row,
-    .col-md-8,
-    .col-md-4,
-    .d-flex {
+    body:has(#receiptArea) .app-wrapper,
+    body:has(#receiptArea) .app-main,
+    body:has(#receiptArea) .app-content,
+    body:has(#receiptArea) .content-wrapper,
+    body:has(#receiptArea) .content,
+    body:has(#receiptArea) .container-fluid,
+    body:has(#receiptArea) .crud-page,
+    body:has(#receiptArea) .crud-panel,
+    body:has(#receiptArea) .crud-panel-body,
+    body:has(#receiptArea) .receipt-detail-layout,
+    body:has(#receiptArea) .receipt-preview-column,
+    body:has(#receiptArea) .receipt-preview-panel,
+    body:has(#receiptArea) .receipt-preview-stage,
+    body:has(#receiptArea) .row,
+    body:has(#receiptArea) .col-md-8,
+    body:has(#receiptArea) .col-md-4,
+    body:has(#receiptArea) .d-flex {
         display: block !important;
         width: 58mm !important;
         max-width: 58mm !important;
+        min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         position: static !important;
         transform: none !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
     }
 
-    #receiptArea {
+    body:has(#receiptArea) #receiptArea {
         position: absolute !important;
         left: 50% !important;
         top: 0 !important;
@@ -170,21 +222,149 @@
         break-inside: avoid !important;
     }
 
-    .no-print,
-    .main-sidebar,
-    .app-sidebar,
-    .app-header,
-    .content-header,
-    .navbar,
-    .sidebar,
-    footer {
-        display: none !important;
-        visibility: hidden !important;
-        height: 0 !important;
-        min-height: 0 !important;
-        max-height: 0 !important;
-        overflow: hidden !important;
+    /* =====================================================
+       SCOPE 2: Full-Width A4 Shift Closing Report
+    ====================================================== */
+    html:has(#shiftReportArea),
+    body:has(#shiftReportArea) {
+        page: shiftReportA4;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        min-height: auto !important;
+        height: auto !important;
+    }
+
+    body:has(#shiftReportArea) .app-wrapper,
+    body:has(#shiftReportArea) .app-main,
+    body:has(#shiftReportArea) .app-content,
+    body:has(#shiftReportArea) .content-wrapper,
+    body:has(#shiftReportArea) .content,
+    body:has(#shiftReportArea) .container-fluid,
+    body:has(#shiftReportArea) .crud-page,
+    body:has(#shiftReportArea) .shift-report-layout,
+    body:has(#shiftReportArea) .shift-report-main {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
+        background: #fff !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        background: #fff !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea .crud-panel-header {
+        padding: 12px 16px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea .crud-panel-body {
+        padding: 14px 16px !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea .receipt-meta-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        margin-bottom: 14px !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea .receipt-meta-tile {
+        padding: 8px 10px !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea .shift-report-table-box,
+    body:has(#shiftReportArea) #shiftReportArea .crud-info-box,
+    body:has(#shiftReportArea) #shiftReportArea .shift-signature-grid {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea .shift-signature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        margin-top: 14px !important;
+    }
+
+    body:has(#shiftReportArea) #shiftReportArea .shift-signature-line {
+        height: 36px !important;
+    }
+
+    /* =====================================================
+       SCOPE 3: A4 Sheet of 54mm Batch QR Cut-Out Stickers
+    ====================================================== */
+    html:has(#batchLabelsPrintArea),
+    body:has(#batchLabelsPrintArea) {
+        page: batchLabelsA4;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        min-height: auto !important;
+        height: auto !important;
+    }
+
+    body:has(#batchLabelsPrintArea) .app-wrapper,
+    body:has(#batchLabelsPrintArea) .app-main,
+    body:has(#batchLabelsPrintArea) .app-content,
+    body:has(#batchLabelsPrintArea) .container-fluid,
+    body:has(#batchLabelsPrintArea) .crud-page,
+    body:has(#batchLabelsPrintArea) .batch-labels-panel,
+    body:has(#batchLabelsPrintArea) .crud-panel-body,
+    body:has(#batchLabelsPrintArea) #batchLabelsPrintArea {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    body:has(#batchLabelsPrintArea) #batchLabelsPrintArea,
+    body:has(#batchLabelsPrintArea) #batchLabelsPrintArea * {
+        visibility: visible !important;
+    }
+
+    body:has(#batchLabelsPrintArea) .batch-a4-header {
+        margin-bottom: 5mm !important;
+        padding: 3mm 4mm !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 4px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    body:has(#batchLabelsPrintArea) .batch-labels-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 54mm) !important;
+        gap: 6mm !important;
+        justify-content: start !important;
+    }
+
+    body:has(#batchLabelsPrintArea) .batch-sticker {
+        width: 54mm !important;
+        max-width: 54mm !important;
+        margin: 0 !important;
+        padding: 3mm !important;
+        border: 1px dashed #475569 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
     }
 }

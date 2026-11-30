@@ -423,7 +423,8 @@ class CashierShiftTest extends TestCase
 
         $this->actingAs($this->admin)
             ->get(route('admin.shifts.summary', $openShift))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Rekonsiliasi Uang Tunai di Laci');
     }
 
     public function test_admin_can_record_catchup_sale_to_resolve_shift_overage_without_affecting_active_shift(): void

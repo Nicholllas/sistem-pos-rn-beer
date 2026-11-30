@@ -512,16 +512,13 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table finance-table align-middle mb-0">
+                <table class="table crud-table is-dense finance-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Tanggal</th>
-                            <th>Transaksi</th>
-                            <th>Jenis</th>
-                            <th>Akun</th>
+                            <th>Transaksi &amp; Waktu</th>
+                            <th>Jenis &amp; Akun</th>
                             <th>Kategori</th>
                             <th>Nominal</th>
-                            <th>Sumber</th>
                             <th>Status</th>
                             <th class="text-end">Aksi</th>
                         </tr>
@@ -546,43 +543,34 @@
                                     $transaction->status === 'void',
                             ])>
                                 <td>
-                                    <div class="crud-audit-cell">
-                                        <strong>
-                                            {{ $transaction->transaction_date
-                                                ->format('d M Y') }}
-                                        </strong>
-
-                                        <small>
-                                            {{ $transaction->transaction_date
-                                                ->format('H:i') }}
+                                    <div class="crud-cell-stack">
+                                        <strong>{{ $transaction->transaction_number }}</strong>
+                                        <small class="text-muted tnum">
+                                            {{ $transaction->transaction_date->format('d M Y H:i') }}
+                                            &middot; {{ $sourceLabel }}
                                         </small>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <strong>
-                                        {{ $transaction->transaction_number }}
-                                    </strong>
-                                </td>
-
-                                <td>
-                                    <span @class([
-                                        'finance-type-badge',
-                                        'is-income' =>
-                                            $transaction->type === 'income',
-                                        'is-expense' =>
-                                            $transaction->type === 'expense',
-                                        'is-transfer' =>
-                                            $transaction->type === 'transfer',
-                                    ])>
-                                        {{ $transactionTypeLabels[
-                                            $transaction->type
-                                        ] ?? ucfirst($transaction->type) }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    {{ $transaction->account?->name ?? '-' }}
+                                    <div class="crud-cell-stack">
+                                        <span @class([
+                                            'finance-type-badge',
+                                            'is-income' =>
+                                                $transaction->type === 'income',
+                                            'is-expense' =>
+                                                $transaction->type === 'expense',
+                                            'is-transfer' =>
+                                                $transaction->type === 'transfer',
+                                        ])>
+                                            {{ $transactionTypeLabels[
+                                                $transaction->type
+                                            ] ?? ucfirst($transaction->type) }}
+                                        </span>
+                                        <small class="text-muted">
+                                            {{ $transaction->account?->name ?? '-' }}
+                                        </small>
+                                    </div>
                                 </td>
 
                                 <td>
@@ -594,7 +582,7 @@
                                         ) }}
                                 </td>
 
-                                <td>
+                                <td class="tnum">
                                     <strong @class([
                                         'is-income' =>
                                             $transaction->type === 'income',
@@ -608,12 +596,6 @@
                                             '.'
                                         ) }}
                                     </strong>
-                                </td>
-
-                                <td>
-                                    <span class="badge bg-secondary">
-                                        {{ $sourceLabel }}
-                                    </span>
                                 </td>
 
                                 <td>
@@ -644,7 +626,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         <strong>Belum ada aktivitas Finance</strong>
                                         <p>Tidak ada transaksi pada periode ini.</p>

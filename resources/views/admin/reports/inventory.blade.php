@@ -537,17 +537,15 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table inventory-report-detail-table align-middle mb-0">
+                <table class="table crud-table is-dense inventory-report-detail-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Produk</th>
-                            <th>Harga dan Modal</th>
+                            <th>Harga &amp; Modal</th>
                             <th>Persediaan</th>
-                            <th>Status</th>
                             <th>Nilai Modal FIFO</th>
-                            <th>Estimasi Penjualan</th>
-                            <th>Potensi Laba</th>
-                            <th>Update Terakhir</th>
+                            <th>Estimasi Jual &amp; Laba</th>
+                            <th>Status &amp; Update</th>
                         </tr>
                     </thead>
 
@@ -684,69 +682,47 @@
                                 </td>
 
                                 <td>
-                                    <div class="inventory-status-list">
-                                        <span
-                                            class="crud-status
-                                                {{ $stockStatus['class'] }}">
-                                            {{ $stockStatus['label'] }}
-                                        </span>
-
-                                        <span
-                                            class="crud-status
-                                                {{ $product->is_active ? 'is-success' : 'is-muted' }}">
-                                            {{ $product->is_active ? 'Aktif' : 'Nonaktif' }}
-                                        </span>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="inventory-money-cell">
+                                    <div class="inventory-money-cell tnum">
                                         <strong>
-                                            Rp
-                                            {{ number_format($fifoStockValue, 0, ',', '.') }}
+                                            Rp {{ number_format($fifoStockValue, 0, ',', '.') }}
                                         </strong>
 
                                         <small>
-                                            {{ number_format($fifoStockQty, 0, ',', '.') }}
-                                            unit FIFO
+                                            {{ number_format($fifoStockQty, 0, ',', '.') }} unit FIFO
                                         </small>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <div class="inventory-money-cell">
+                                    <div class="inventory-money-cell tnum">
                                         <strong>
-                                            Rp
-                                            {{ number_format($stockSalesValue, 0, ',', '.') }}
+                                            Rp {{ number_format($stockSalesValue, 0, ',', '.') }}
                                         </strong>
 
-                                        <small>
-                                            Jika seluruh stok FIFO terjual
+                                        <small class="{{ $stockProfitValue >= 0 ? 'text-success' : 'text-danger' }} fw-semibold">
+                                            Laba: Rp {{ number_format($stockProfitValue, 0, ',', '.') }}
                                         </small>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <div class="inventory-money-cell">
-                                        <strong
-                                            class="{{ $stockProfitValue >= 0 ? 'is-success' : 'is-danger' }}">
-                                            Rp
-                                            {{ number_format($stockProfitValue, 0, ',', '.') }}
-                                        </strong>
+                                    <div class="crud-cell-stack">
+                                        <div class="inventory-status-list">
+                                            <span
+                                                class="crud-status
+                                                    {{ $stockStatus['class'] }}">
+                                                {{ $stockStatus['label'] }}
+                                            </span>
 
-                                        <small>
-                                            Estimasi laba kotor
-                                        </small>
-                                    </div>
-                                </td>
+                                            <span
+                                                class="crud-status
+                                                    {{ $product->is_active ? 'is-success' : 'is-muted' }}">
+                                                {{ $product->is_active ? 'Aktif' : 'Nonaktif' }}
+                                            </span>
+                                        </div>
 
-                                <td>
-                                    <div class="crud-audit-cell">
-                                        <strong>
-                                            {{ $product->lastStockUpdatedBy?->name ?? '-' }}
-                                        </strong>
-
-                                        <small>
+                                        <small class="text-muted">
+                                            {{ $product->lastStockUpdatedBy?->name ?? '-' }} &middot;
                                             {{ $product->last_stock_updated_at?->format('d M Y H:i') ?? 'Belum ada update' }}
                                         </small>
                                     </div>
@@ -754,7 +730,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         @if ($hasActiveFilters)
                                             <strong>Produk tidak ditemukan</strong>
@@ -807,21 +783,14 @@
                                     </div>
                                 </th>
 
-                                <th></th>
-
-                                <th>
+                                <th class="tnum">
                                     Rp
                                     {{ number_format($pageFifoValue, 0, ',', '.') }}
                                 </th>
 
-                                <th>
-                                    Rp
-                                    {{ number_format($pageSalesValue, 0, ',', '.') }}
-                                </th>
-
-                                <th>
-                                    Rp
-                                    {{ number_format($pageProfitValue, 0, ',', '.') }}
+                                <th class="tnum">
+                                    <div>Rp {{ number_format($pageSalesValue, 0, ',', '.') }}</div>
+                                    <small class="text-success">Laba: Rp {{ number_format($pageProfitValue, 0, ',', '.') }}</small>
                                 </th>
 
                                 <th></th>

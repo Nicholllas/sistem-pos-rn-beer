@@ -290,3 +290,333 @@
         margin-top: 20px;
     }
 }
+
+/* Two-Column Receipt Detail & Thermal Preview Layout */
+.receipt-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 370px);
+    gap: 20px;
+    align-items: start;
+}
+
+.receipt-detail-column {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.receipt-preview-column {
+    min-width: 0;
+}
+
+@media (min-width: 992px) {
+    .receipt-preview-column {
+        position: sticky;
+        top: 20px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .receipt-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .receipt-action-card {
+        margin-top: 0;
+    }
+}
+
+.receipt-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (max-width: 575.98px) {
+    .receipt-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.receipt-meta-tile {
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 8px;
+}
+
+.receipt-meta-tile span {
+    display: block;
+    color: var(--mui-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 500;
+}
+
+.receipt-meta-tile strong {
+    display: block;
+    margin-top: 2px;
+    color: var(--mui-text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.receipt-preview-stage {
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    background: #f1f5f9;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 10px;
+}
+
+.receipt-preview-stage .thermal-receipt {
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 8px 20px -4px rgba(15, 23, 42, 0.14);
+}
+
+.receipt-cta-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (max-width: 575.98px) {
+    .receipt-cta-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Shift Closing & Reconciliation Report Layout */
+.shift-report-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 390px);
+    gap: 20px;
+    align-items: start;
+}
+
+.shift-report-main,
+.shift-report-sidebar {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+@media (min-width: 992px) {
+    .shift-report-sidebar {
+        position: sticky;
+        top: 20px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .shift-report-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.shift-report-section-title {
+    margin: 0 0 10px;
+    color: var(--mui-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.shift-report-table-box {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.shift-report-table-box .crud-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.shift-report-total-row td {
+    background: #f8fafc;
+    font-weight: 700;
+}
+
+.shift-signature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+@media (max-width: 575.98px) {
+    .shift-signature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.shift-signature-box {
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px dashed rgba(0, 0, 0, 0.14);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.shift-signature-box span {
+    display: block;
+    color: var(--mui-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+.shift-signature-line {
+    height: 44px;
+    margin: 8px 16px 6px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.shift-signature-box strong {
+    display: block;
+    color: var(--mui-text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+/* Warehouse Batch QR Labels (A4 printable sheet of 54mm cut-out stickers) */
+.batch-a4-sheet {
+    padding: 18px;
+    background: #f1f5f9;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 10px;
+}
+
+.batch-a4-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 8px;
+}
+
+.batch-a4-header strong {
+    display: block;
+    color: var(--mui-text-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.batch-a4-header > div > span {
+    display: block;
+    margin-top: 2px;
+    color: var(--mui-text-secondary);
+    font-size: 0.75rem;
+}
+
+.batch-a4-count {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    color: var(--mui-text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #f8fafc;
+    border: 1px solid var(--mui-divider);
+    border-radius: var(--mui-radius-pill);
+}
+
+.batch-labels-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: flex-start;
+}
+
+.batch-sticker {
+    width: 54mm;
+    max-width: 54mm;
+    padding: 3mm;
+    background: #ffffff;
+    color: #000000;
+    border: 1px dashed #64748b;
+    border-radius: 4px;
+    box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.08);
+    text-align: center;
+    box-sizing: border-box;
+    font-family: "Roboto", Arial, sans-serif;
+}
+
+.batch-sticker-eyebrow {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding-bottom: 2px;
+    border-bottom: 1px dashed #334155;
+    margin-bottom: 4px;
+}
+
+.batch-sticker-id {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+}
+
+.batch-sticker-product {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.batch-sticker-sku {
+    margin-top: 2px;
+    font-size: 9px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.batch-sticker-qr {
+    display: flex;
+    justify-content: center;
+    margin: 5px auto;
+}
+
+.batch-qr-svg {
+    width: 30mm;
+    height: 30mm;
+    display: block;
+}
+
+.batch-sticker-meta {
+    border-top: 1px dashed #334155;
+    padding-top: 4px;
+    margin-top: 4px;
+    display: grid;
+    gap: 2px;
+    font-size: 9px;
+    text-align: left;
+}
+
+.batch-sticker-meta > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.batch-sticker-meta span {
+    color: #334155;
+}
+
+.batch-sticker-meta strong {
+    font-weight: 700;
+    text-align: right;
+}
+
+.batch-sticker-foot {
+    margin-top: 4px;
+    padding-top: 3px;
+    border-top: 1px dashed #334155;
+    font-size: 8px;
+    font-weight: 600;
+}

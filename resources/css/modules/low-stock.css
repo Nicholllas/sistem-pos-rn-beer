@@ -100,7 +100,8 @@
 /* LOW STOCK TABLE */
 
 .low-stock-table {
-    min-width: 1050px;
+    width: 100%;
+    min-width: 0;
 }
 
 .low-stock-table tbody tr.is-out-of-stock {

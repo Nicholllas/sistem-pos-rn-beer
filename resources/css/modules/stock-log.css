@@ -171,7 +171,8 @@
 /* STOCK LOG TABLE & CELLS */
 
 .stock-log-table {
-    min-width: 1250px;
+    width: 100%;
+    min-width: 0;
 }
 
 .stock-log-date {

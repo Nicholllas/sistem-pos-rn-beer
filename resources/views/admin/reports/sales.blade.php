@@ -276,7 +276,7 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table sales-payment-summary-table align-middle mb-0">
+                <table class="table crud-table is-dense sales-payment-summary-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Metode Pembayaran</th>
@@ -465,13 +465,12 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table sales-report-detail-table align-middle mb-0">
+                <table class="table crud-table is-dense sales-report-detail-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Transaksi</th>
                             <th>Kasir</th>
-                            <th>Nilai Transaksi</th>
-                            <th>Pembayaran</th>
+                            <th>Nilai &amp; Pembayaran</th>
                             <th>Metode</th>
                             <th>Status</th>
                             <th class="text-end">Aksi</th>
@@ -539,20 +538,16 @@
                                 </td>
 
                                 <td>
-                                    <div class="sales-report-transaction-value">
-                                        <strong>
-                                            Rp
-                                            {{ number_format($sale->total, 0, ',', '.') }}
-                                        </strong>
+                                    <div class="sales-report-payment-values tnum">
+                                        <div>
+                                            <span>Total</span>
 
-                                        <small>
-                                            {{ $isVoid ? 'Transaksi dibatalkan' : 'Total penjualan' }}
-                                        </small>
-                                    </div>
-                                </td>
+                                            <strong>
+                                                Rp
+                                                {{ number_format($sale->total, 0, ',', '.') }}
+                                            </strong>
+                                        </div>
 
-                                <td>
-                                    <div class="sales-report-payment-values">
                                         <div>
                                             <span>Dibayar</span>
 
@@ -562,14 +557,16 @@
                                             </strong>
                                         </div>
 
-                                        <div>
-                                            <span>Kembalian</span>
+                                        @if ((float) $sale->change_amount > 0)
+                                            <div>
+                                                <span>Kembalian</span>
 
-                                            <strong>
-                                                Rp
-                                                {{ number_format($sale->change_amount, 0, ',', '.') }}
-                                            </strong>
-                                        </div>
+                                                <strong>
+                                                    Rp
+                                                    {{ number_format($sale->change_amount, 0, ',', '.') }}
+                                                </strong>
+                                            </div>
+                                        @endif
                                     </div>
                                 </td>
 
@@ -640,7 +637,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         <strong>Transaksi tidak ditemukan</strong>
 

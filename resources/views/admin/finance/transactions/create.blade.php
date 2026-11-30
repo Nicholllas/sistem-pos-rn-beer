@@ -178,7 +178,8 @@
                                             <span class="input-group-text">Rp</span>
 
                                             <input type="number" name="amount" id="amount"
-                                                class="form-control crud-form-control @error('amount') is-invalid @enderror"
+                                                class="form-control crud-form-control js-currency-input @error('amount') is-invalid @enderror"
+                                                data-currency-decimal="true"
                                                 value="{{ old('amount') }}" min="1" step="0.01" placeholder="0"
                                                 required>
 

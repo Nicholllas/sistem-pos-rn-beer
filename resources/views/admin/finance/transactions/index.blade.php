@@ -302,16 +302,13 @@
                 @endif
             </div>
 
-            <div class="finance-transaction-table-wrap">
-                <table class="table crud-table finance-table finance-transaction-table align-middle mb-0">
+            <div class="table-responsive">
+                <table class="table crud-table is-dense finance-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Tanggal</th>
-                            <th>Transaksi</th>
-                            <th>Jenis</th>
-                            <th>Akun</th>
-                            <th class="text-center">Sumber</th>
-                            <th>Kategori/Keterangan</th>
+                            <th>Transaksi &amp; Waktu</th>
+                            <th>Jenis &amp; Akun</th>
+                            <th>Kategori / Keterangan</th>
                             <th>Nominal</th>
                             <th>Status</th>
                             <th class="text-end">Aksi</th>
@@ -321,67 +318,47 @@
                     <tbody>
                         @forelse ($transactions as $transaction)
                             <tr @class(['is-void' => $transaction->status === 'void'])>
-                                <td data-label="Tanggal">
-                                    <div class="crud-audit-cell">
-                                        <strong>
-                                            {{ $transaction->transaction_date->format('d M Y') }}
-                                        </strong>
-
-                                        <small>
-                                            {{ $transaction->transaction_date->format('H:i') }}
-                                        </small>
-                                    </div>
-                                </td>
-
                                 <td data-label="Transaksi">
-                                    <div class="finance-transaction-cell">
-                                        <strong>{{ $transaction->transaction_number }}</strong>
+                                    <div class="crud-cell-stack">
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <strong>{{ $transaction->transaction_number }}</strong>
+                                            <span @class([
+                                                'crud-status',
+                                                'is-info' => $transaction->isSystemGenerated(),
+                                                'is-muted' => $transaction->isManual(),
+                                            ])>
+                                                {{ $transaction->sourceLabel() }}
+                                            </span>
+                                        </div>
 
-                                        @if ($transaction->reference_number)
-                                            <span>Ref. {{ $transaction->reference_number }}</span>
-                                        @endif
-
-                                        <small>
-                                            {{ $transaction->creator?->name ?? 'User tidak ditemukan' }}
-                                        </small>
-                                    </div>
-                                </td>
-
-                                <td data-label="Jenis">
-                                    <span @class([
-                                        'finance-type-badge',
-                                        'is-income' => $transaction->type === 'income',
-                                        'is-expense' => $transaction->type === 'expense',
-                                        'is-transfer' => $transaction->type === 'transfer',
-                                    ])>
-                                        {{ $transactionTypeLabels[$transaction->type] ?? ucfirst($transaction->type) }}
-                                    </span>
-                                </td>
-
-                                <td data-label="Akun">
-                                    <div class="finance-account-cell">
-                                        <strong>
-                                            {{ $transaction->account?->name ?? '-' }}
-                                        </strong>
-
-                                        <small>
-                                            @if ($transaction->type === 'transfer')
-                                                Ke {{ $transaction->transferAccount?->name ?? '-' }}
-                                            @else
-                                                {{ $transaction->account?->code ?? 'Akun tidak tersedia' }}
+                                        <small class="text-muted tnum">
+                                            {{ $transaction->transaction_date->format('d M Y H:i') }}
+                                            &middot; {{ $transaction->creator?->name ?? 'User tidak ditemukan' }}
+                                            @if ($transaction->reference_number)
+                                                &middot; Ref. {{ $transaction->reference_number }}
                                             @endif
                                         </small>
                                     </div>
                                 </td>
 
-                                <td data-label="Sumber" class="text-center">
-                                    <span @class([
-                                        'badge',
-                                        'bg-primary' => $transaction->isSystemGenerated(),
-                                        'bg-secondary' => $transaction->isManual(),
-                                    ])>
-                                        {{ $transaction->sourceLabel() }}
-                                    </span>
+                                <td data-label="Jenis &amp; Akun">
+                                    <div class="crud-cell-stack">
+                                        <span @class([
+                                            'finance-type-badge',
+                                            'is-income' => $transaction->type === 'income',
+                                            'is-expense' => $transaction->type === 'expense',
+                                            'is-transfer' => $transaction->type === 'transfer',
+                                        ])>
+                                            {{ $transactionTypeLabels[$transaction->type] ?? ucfirst($transaction->type) }}
+                                        </span>
+
+                                        <small class="text-muted">
+                                            {{ $transaction->account?->name ?? '-' }}
+                                            @if ($transaction->type === 'transfer')
+                                                &rarr; {{ $transaction->transferAccount?->name ?? '-' }}
+                                            @endif
+                                        </small>
+                                    </div>
                                 </td>
 
                                 <td data-label="Kategori/Keterangan">
@@ -445,7 +422,7 @@
                             </tr>
                         @empty
                             <tr class="finance-transaction-empty-row">
-                                <td colspan="9">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         @if ($hasActiveFilters)
                                             <strong>Transaksi tidak ditemukan</strong>

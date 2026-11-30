@@ -467,7 +467,8 @@
 /* DETAIL TABLE & CELLS */
 
 .inventory-report-detail-table {
-    min-width: 1350px;
+    width: 100%;
+    min-width: 0;
 }
 
 .inventory-report-detail-table tbody tr.has-stock-mismatch {

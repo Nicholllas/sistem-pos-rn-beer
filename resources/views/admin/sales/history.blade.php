@@ -283,13 +283,12 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table sales-history-table align-middle mb-0">
+                <table class="table crud-table is-dense sales-history-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Transaksi</th>
                             <th>Kasir</th>
-                            <th>Total</th>
-                            <th>Pembayaran</th>
+                            <th>Total &amp; Pembayaran</th>
                             <th>Metode</th>
                             <th>Status</th>
                             <th class="text-end">Aksi</th>
@@ -356,21 +355,15 @@
                                 </td>
 
                                 <td>
-                                    <div class="sales-total-cell">
-                                        <strong>
-                                            Rp {{ number_format($sale->total, 0, ',', '.') }}
-                                        </strong>
+                                    <div class="sales-payment-cell tnum">
+                                        <div>
+                                            <span>Total</span>
 
-                                        @if ($isVoid)
-                                            <small>Transaksi dibatalkan</small>
-                                        @else
-                                            <small>Total transaksi</small>
-                                        @endif
-                                    </div>
-                                </td>
+                                            <strong>
+                                                Rp {{ number_format($sale->total, 0, ',', '.') }}
+                                            </strong>
+                                        </div>
 
-                                <td>
-                                    <div class="sales-payment-cell">
                                         <div>
                                             <span>Dibayar</span>
 
@@ -380,14 +373,16 @@
                                             </strong>
                                         </div>
 
-                                        <div>
-                                            <span>Kembalian</span>
+                                        @if ((float) $sale->change_amount > 0)
+                                            <div>
+                                                <span>Kembalian</span>
 
-                                            <strong>
-                                                Rp
-                                                {{ number_format($sale->change_amount, 0, ',', '.') }}
-                                            </strong>
-                                        </div>
+                                                <strong>
+                                                    Rp
+                                                    {{ number_format($sale->change_amount, 0, ',', '.') }}
+                                                </strong>
+                                            </div>
+                                        @endif
                                     </div>
                                 </td>
 
@@ -424,7 +419,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         <span class="crud-empty-avatar">
                                             R

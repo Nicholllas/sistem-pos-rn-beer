@@ -41,7 +41,8 @@
 }
 
 .product-crud-table {
-    min-width: 1000px;
+    width: 100%;
+    min-width: 0;
 }
 
 .product-record-cell {

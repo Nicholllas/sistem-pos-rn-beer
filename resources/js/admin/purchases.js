@@ -1,4 +1,5 @@
 import Swal from "sweetalert2";
+import { parseCurrencyValue, setCurrencyInputValue } from "./currency-input.js";
 
 /* =========================================================
    DOM ELEMENTS
@@ -117,9 +118,7 @@ function parseInteger(value) {
 }
 
 function parseAmount(value) {
-    const number = Number.parseFloat(value);
-
-    return Number.isFinite(number) ? number : 0;
+    return parseCurrencyValue(value);
 }
 
 function updatePurchaseSelectTitle(selectElement) {
@@ -264,7 +263,7 @@ function createPurchaseRow(item = {}) {
                 <input
                     type="number"
                     name="items[${rowIndex}][cost_price]"
-                    class="form-control purchase-cost-input"
+                    class="form-control purchase-cost-input js-currency-input"
                     min="0"
                     step="1"
                     value="${escapeHtml(costPrice)}"
@@ -745,7 +744,7 @@ purchaseItemsBody?.addEventListener("change", async function (event) {
         const costPriceInput = row.querySelector(".purchase-cost-input");
 
         if (costPriceInput) {
-            costPriceInput.value = "";
+            setCurrencyInputValue(costPriceInput, "");
         }
 
         updatePurchaseSelectTitle(productSelect);
@@ -770,7 +769,7 @@ purchaseItemsBody?.addEventListener("change", async function (event) {
 
     if (!productSelect.value) {
         if (costPriceInput) {
-            costPriceInput.value = "";
+            setCurrencyInputValue(costPriceInput, "");
         }
 
         updatePurchaseRow(row);
@@ -787,8 +786,10 @@ purchaseItemsBody?.addEventListener("change", async function (event) {
      * User masih dapat mengubahnya manual.
      */
     if (costPriceInput) {
-        costPriceInput.value =
-            defaultCostPrice > 0 ? Math.round(defaultCostPrice) : 0;
+        setCurrencyInputValue(
+            costPriceInput,
+            defaultCostPrice > 0 ? Math.round(defaultCostPrice) : 0,
+        );
     }
 
     updatePurchaseRow(row);

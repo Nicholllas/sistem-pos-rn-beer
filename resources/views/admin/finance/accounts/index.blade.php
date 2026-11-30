@@ -173,11 +173,10 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table finance-table align-middle mb-0">
+                <table class="table crud-table is-dense finance-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Akun</th>
-                            <th>Jenis</th>
+                            <th>Akun &amp; Jenis</th>
                             <th>Saldo Awal</th>
                             <th>Saldo Saat Ini</th>
                             <th>Transaksi</th>
@@ -203,18 +202,15 @@
 
                             <tr>
                                 <td>
-                                    <div class="crud-record-cell">
-                                        <div>
-                                            <strong>{{ $account->name }}</strong>
+                                    <div class="crud-cell-stack">
+                                        <strong>{{ $account->name }}</strong>
+                                        <div class="d-flex align-items-center gap-2">
                                             <small class="finance-record-code">{{ $account->code }}</small>
+                                            <span class="finance-type-badge {{ $typeClass }}">
+                                                {{ $typeLabel }}
+                                            </span>
                                         </div>
                                     </div>
-                                </td>
-
-                                <td>
-                                    <span class="finance-type-badge {{ $typeClass }}">
-                                        {{ $typeLabel }}
-                                    </span>
                                 </td>
 
                                 <td>
@@ -276,7 +272,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="6">
                                     <div class="crud-empty-state">
                                         @if ($hasActiveFilters)
                                             <strong>Akun tidak ditemukan</strong>

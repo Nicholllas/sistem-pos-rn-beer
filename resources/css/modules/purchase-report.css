@@ -205,7 +205,8 @@
 /* PURCHASE TABLE & CELLS */
 
 .purchase-report-table {
-    min-width: 1000px;
+    width: 100%;
+    min-width: 0;
 }
 
 .purchase-report-table tbody tr.is-void {
@@ -328,7 +329,8 @@
 }
 
 .purchase-supplier-table {
-    min-width: 800px;
+    width: 100%;
+    min-width: 0;
 }
 
 .purchase-supplier-name {

@@ -159,7 +159,7 @@
                                         </span>
 
                                         <input type="number" name="cost_price" id="cost_price"
-                                            class="form-control crud-form-control
+                                            class="form-control crud-form-control js-currency-input
                                                 @error('cost_price') is-invalid @enderror"
                                             value="{{ old('cost_price') }}" min="0" step="1"
                                             placeholder="15000" required>

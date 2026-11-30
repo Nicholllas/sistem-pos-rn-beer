@@ -81,13 +81,11 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table low-stock-table align-middle mb-0">
+                <table class="table crud-table is-dense low-stock-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Produk</th>
-                            <th>Kategori</th>
-                            <th>Stok Saat Ini</th>
-                            <th>Batas Minimum</th>
+                            <th>Produk &amp; Kategori</th>
+                            <th>Stok vs Minimum</th>
                             <th>Kondisi</th>
                             <th>Terakhir Diubah</th>
                             <th class="text-end">Aksi</th>
@@ -130,7 +128,7 @@
                                             </strong>
 
                                             <span>
-                                                SKU {{ $product->sku }}
+                                                SKU {{ $product->sku }} &middot; {{ $product->category?->name ?? '-' }}
                                             </span>
 
                                             <small>
@@ -142,31 +140,13 @@
                                 </td>
 
                                 <td>
-                                    <span class="crud-neutral-badge">
-                                        {{ $product->category?->name ?? '-' }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <div class="low-stock-current">
+                                    <div class="low-stock-current tnum">
                                         <strong class="{{ $isOutOfStock ? 'is-danger' : 'is-warning' }}">
-                                            {{ number_format($currentStock, 0, ',', '.') }}
+                                            {{ number_format($currentStock, 0, ',', '.') }} unit
                                         </strong>
 
                                         <span>
-                                            unit tersedia
-                                        </span>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="low-stock-minimum">
-                                        <strong>
-                                            {{ number_format($minimumStock, 0, ',', '.') }}
-                                        </strong>
-
-                                        <span>
-                                            batas peringatan
+                                            Minimum: {{ number_format($minimumStock, 0, ',', '.') }}
                                         </span>
                                     </div>
                                 </td>
@@ -223,7 +203,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="5">
                                     <div class="crud-empty-state">
                                         <span class="crud-empty-avatar is-success">
                                             ✓

@@ -166,7 +166,7 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table finance-table align-middle mb-0">
+                <table class="table crud-table is-dense finance-table align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Kategori</th>

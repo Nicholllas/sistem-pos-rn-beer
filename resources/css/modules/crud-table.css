@@ -25,13 +25,15 @@
 
 .crud-cell-stack {
     display: grid;
-    gap: 3px;
+    justify-items: start;
+    gap: 4px;
 }
 
 .crud-cell-kv {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
+    width: 100%;
     gap: 10px;
 }
 

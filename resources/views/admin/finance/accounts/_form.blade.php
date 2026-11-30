@@ -93,7 +93,8 @@
                 <span class="input-group-text">Rp</span>
 
                 <input type="number" name="opening_balance" id="opening_balance"
-                    class="form-control crud-form-control @error('opening_balance') is-invalid @enderror"
+                    class="form-control crud-form-control js-currency-input @error('opening_balance') is-invalid @enderror"
+                    data-currency-decimal="true"
                     value="{{ old('opening_balance', $isEdit ? $account->opening_balance : 0) }}" min="0"
                     step="0.01" required>
 

@@ -43,15 +43,13 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table crud-table product-crud-table align-middle mb-0">
+                <table class="table crud-table is-dense product-crud-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Produk</th>
-                            <th>Kategori</th>
+                            <th>Produk &amp; Kategori</th>
                             <th>Harga Jual</th>
                             <th>Stok</th>
-                            <th>Terakhir Diubah</th>
-                            <th>Dihapus Pada</th>
+                            <th>Dihapus &amp; Diubah</th>
                             <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
@@ -74,7 +72,7 @@
                                             <strong>{{ $product->name }}</strong>
 
                                             <span>
-                                                SKU {{ $product->sku }}
+                                                SKU {{ $product->sku }} &middot; {{ $product->category?->name ?? '-' }}
                                             </span>
 
                                             <small>
@@ -85,38 +83,26 @@
                                     </div>
                                 </td>
 
-                                <td>
-                                    <span class="crud-neutral-badge">
-                                        {{ $product->category?->name ?? '-' }}
-                                    </span>
-                                </td>
-
-                                <td>
+                                <td class="tnum">
                                     <strong>
                                         Rp {{ number_format($product->price, 0, ',', '.') }}
                                     </strong>
                                 </td>
 
-                                <td>
+                                <td class="tnum">
                                     {{ number_format($product->stock, 0, ',', '.') }}
                                 </td>
 
                                 <td>
-                                    <div class="crud-audit-cell">
-                                        <strong>
-                                            {{ $product->updatedBy?->name ?? '-' }}
-                                        </strong>
+                                    <div class="crud-cell-stack">
+                                        <span class="crud-date-badge is-danger">
+                                            {{ $product->deleted_at?->format('d M Y H:i') ?? '-' }}
+                                        </span>
 
-                                        <small>
-                                            {{ $product->updated_at?->format('d M Y H:i') ?? '-' }}
+                                        <small class="text-muted">
+                                            Oleh: {{ $product->updatedBy?->name ?? '-' }}
                                         </small>
                                     </div>
-                                </td>
-
-                                <td>
-                                    <span class="crud-date-badge is-danger">
-                                        {{ $product->deleted_at?->format('d M Y H:i') ?? '-' }}
-                                    </span>
                                 </td>
 
                                 <td>
@@ -138,7 +124,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="5">
                                     <div class="crud-empty-state">
                                         <span class="crud-empty-avatar is-success">
                                             ✓
