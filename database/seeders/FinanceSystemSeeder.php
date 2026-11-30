@@ -98,5 +98,7 @@ class FinanceSystemSeeder extends Seeder
                 'is_active' => true,
             ]
         );
+
+        FinanceCategory::seedDefaultOperationalCategories();
     }
 }
