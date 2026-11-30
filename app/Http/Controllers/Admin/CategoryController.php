@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\DashboardCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -35,6 +36,8 @@ class CategoryController extends Controller
             'updated_by' => Auth::id(),
         ]);
 
+        DashboardCache::flush();
+
         return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil dibuat.');
     }
 
@@ -54,6 +57,8 @@ class CategoryController extends Controller
             'updated_by' => Auth::id(),
         ]);
 
+        DashboardCache::flush();
+
         return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil diubah.');
     }
 
@@ -67,6 +72,8 @@ class CategoryController extends Controller
 
         $category->update(['updated_by' => Auth::id()]);
         $category->delete();
+
+        DashboardCache::flush();
 
         return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil dipindahkan ke trash.');
     }
@@ -87,6 +94,8 @@ class CategoryController extends Controller
 
         $category->restore();
         $category->update(['updated_by' => Auth::id()]);
+
+        DashboardCache::flush();
 
         return redirect()->route('admin.categories.trash')->with('success', 'Kategori berhasil direstore.');
     }

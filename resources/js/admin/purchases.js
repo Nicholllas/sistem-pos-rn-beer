@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import { getSwal } from "./swal.js";
 import { parseCurrencyValue, setCurrencyInputValue } from "./currency-input.js";
 
 /* =========================================================
@@ -148,6 +148,7 @@ async function showPurchaseAlert({
     text,
     focusElement = null,
 }) {
+    const Swal = await getSwal();
     await Swal.fire({
         icon,
         title,
@@ -655,6 +656,7 @@ async function validatePurchaseForm() {
 
     if (financeAccount && grandTotal > financeAccount.balance) {
         const shortage = grandTotal - financeAccount.balance;
+        const Swal = await getSwal();
 
         await Swal.fire({
             icon: "error",
@@ -883,6 +885,7 @@ purchaseForm?.addEventListener("submit", async function (event) {
     const remainingBalance = financeAccount
         ? financeAccount.balance - grandTotal
         : 0;
+    const Swal = await getSwal();
 
     const result = await Swal.fire({
         icon: "question",

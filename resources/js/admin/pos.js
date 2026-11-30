@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import { getSwal } from "./swal.js";
 import { parseCurrencyValue, setCurrencyInputValue } from "./currency-input.js";
 
 const cart = [];
@@ -242,7 +242,8 @@ function restoreDraftCart() {
    SWEETALERT HELPERS
    ========================================================= */
 
-function showWarning(title, message) {
+async function showWarning(title, message) {
+    const Swal = await getSwal();
     return Swal.fire({
         icon: "warning",
         title,
@@ -257,7 +258,8 @@ function showWarning(title, message) {
     });
 }
 
-function showError(title, message) {
+async function showError(title, message) {
+    const Swal = await getSwal();
     return Swal.fire({
         icon: "error",
         title,
@@ -688,6 +690,7 @@ async function resumeHeldOrder(holdId) {
 
     if (cart.length > 0) {
         if (orders.length >= MAX_HELD_ORDERS) {
+            const Swal = await getSwal();
             const confirmReplace = await Swal.fire({
                 icon: "question",
                 title: "Ganti keranjang aktif?",
@@ -1010,6 +1013,7 @@ async function clearCart() {
     }
 
     if (cart.length >= 2) {
+        const Swal = await getSwal();
         const result = await Swal.fire({
             icon: "warning",
             title: "Kosongkan keranjang?",
@@ -1222,6 +1226,7 @@ async function showCheckoutSuccessModal(sale) {
 
     let modalOpenedAt = 0;
     let keyHandler = null;
+    const Swal = await getSwal();
 
     await Swal.fire({
         icon: "success",
@@ -1602,6 +1607,7 @@ checkoutForm?.addEventListener("submit", async function (event) {
     document.activeElement?.blur();
     let confirmReady = false;
     let confirmTimer = null;
+    const Swal = await getSwal();
 
     const result = await Swal.fire({
         icon: "question",

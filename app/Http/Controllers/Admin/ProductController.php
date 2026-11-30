@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\Products\ProductPricingAnalyticsService;
+use App\Support\DashboardCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -152,6 +153,8 @@ class ProductController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
+        DashboardCache::flush();
+
         return redirect()
             ->route('admin.products.index')
             ->with('success', 'Produk berhasil dibuat. Stok awal produk adalah 0.');
@@ -209,6 +212,8 @@ class ProductController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
+        DashboardCache::flush();
+
         return redirect()
             ->route('admin.products.index')
             ->with('success', 'Produk berhasil diubah.');
@@ -235,6 +240,8 @@ class ProductController extends Controller
             'ip_address' => request()->ip(),
         ]);
 
+        DashboardCache::flush();
+
         return redirect()
             ->route('admin.products.index')
             ->with('success', 'Produk berhasil dipindahkan ke trash.');
@@ -256,6 +263,8 @@ class ProductController extends Controller
 
         $product->restore();
         $product->update(['updated_by' => Auth::id()]);
+
+        DashboardCache::flush();
 
         return redirect()
             ->route('admin.products.trash')

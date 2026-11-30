@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\Finance\FinancePostingService;
 use App\Services\Sales\SaleCheckoutService;
+use App\Support\DashboardCache;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -485,6 +486,8 @@ class CashierShiftController extends Controller
 
             return $sale;
         });
+
+        DashboardCache::flush();
 
         return redirect()
             ->route('admin.shifts.summary', $shift)

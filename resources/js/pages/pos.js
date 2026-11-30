@@ -1,0 +1,1 @@
+import "../admin/pos.js";

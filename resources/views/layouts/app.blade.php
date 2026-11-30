@@ -16,7 +16,7 @@
     {{-- favicon --}}
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/admin-core.js'])
 </head>
 
 <body class="font-sans antialiased">

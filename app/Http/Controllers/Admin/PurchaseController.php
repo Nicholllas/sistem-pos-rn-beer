@@ -12,6 +12,7 @@ use App\Models\StockBatch;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Services\Finance\FinancePostingService;
+use App\Support\DashboardCache;
 use App\Support\TextNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -321,6 +322,8 @@ class PurchaseController extends Controller
             return $purchase;
         });
 
+        DashboardCache::flush();
+
         return redirect()
             ->route('admin.purchases.show', $purchase)
             ->with(
@@ -507,6 +510,8 @@ class PurchaseController extends Controller
                 'ip_address' => request()->ip(),
             ]);
         });
+
+        DashboardCache::flush();
 
         return redirect()
             ->route('admin.purchases.show', $purchase)

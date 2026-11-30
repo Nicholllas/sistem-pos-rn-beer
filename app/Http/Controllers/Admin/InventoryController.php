@@ -10,6 +10,7 @@ use App\Models\StockBatch;
 use App\Models\StockBatchTransfer;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\DashboardCache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -89,6 +90,8 @@ class InventoryController extends Controller
                 'ip_address' => request()->ip(),
             ]);
         });
+
+        DashboardCache::flush();
 
         return redirect()->route('admin.inventory.stock-in')->with('success', 'Stok masuk berhasil disimpan dan batch FIFO sudah dibuat.');
     }
@@ -201,6 +204,8 @@ class InventoryController extends Controller
                 'ip_address' => request()->ip(),
             ]);
         });
+
+        DashboardCache::flush();
 
         $message = $hasChanged
             ? 'Penyesuaian stok berhasil disimpan dan batch FIFO sudah disesuaikan.'
@@ -711,6 +716,8 @@ class InventoryController extends Controller
         $message = $result['remaining_in_box'] === 0
             ? "Berhasil mengambil {$result['qty']} unit ke display. Status dus Batch #{$batch->id} sekarang DUS HABIS."
             : "Berhasil mengambil {$result['qty']} unit ke display. Sisa di kardus: {$result['remaining_in_box']} unit, di display: {$result['on_display']} unit.";
+
+        DashboardCache::flush();
 
         if ($request->input('redirect_to') === 'display-restock') {
             return redirect()

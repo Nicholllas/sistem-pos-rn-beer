@@ -12,6 +12,7 @@ use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\Finance\FinancePostingService;
 use App\Services\Sales\SaleCheckoutService;
+use App\Support\DashboardCache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,7 +34,17 @@ class SaleController extends Controller
             ->latest('opened_at')
             ->first();
 
-        $products = Product::with('category')
+        $products = Product::with('category:id,name')
+            ->select([
+                'id',
+                'category_id',
+                'name',
+                'sku',
+                'barcode',
+                'price',
+                'stock',
+                'minimum_stock',
+            ])
             ->active()
             ->where('stock', '>', 0)
             ->orderBy('name')
@@ -112,6 +123,8 @@ class SaleController extends Controller
 
             return $sale;
         });
+
+        DashboardCache::flush();
 
         if ($request->expectsJson()) {
             $purchasedProductIds = collect($validated['items'])
@@ -492,6 +505,8 @@ class SaleController extends Controller
                 'ip_address' => $request->ip(),
             ]);
         });
+
+        DashboardCache::flush();
 
         return redirect()
             ->route('admin.sales.receipt', $sale)

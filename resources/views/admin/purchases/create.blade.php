@@ -394,3 +394,7 @@
         id="purchaseOldItemsData"
     >@json($oldItemsData)</script>
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/pages/purchases.js'])
+@endpush

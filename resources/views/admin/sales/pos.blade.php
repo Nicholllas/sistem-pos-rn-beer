@@ -647,5 +647,5 @@
         });
     </script>
 
-    @vite(['resources/js/admin/pos.js'])
+    @vite(['resources/js/pages/pos.js'])
 @endpush

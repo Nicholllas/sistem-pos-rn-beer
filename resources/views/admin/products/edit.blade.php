@@ -695,3 +695,7 @@
         </section>
     </div>
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/pages/pricing-analytics.js'])
+@endpush

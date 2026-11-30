@@ -6,8 +6,12 @@ export default defineConfig({
         laravel({
             input: [
                 "resources/css/app.css",
-                "resources/js/app.js",
-                "resources/js/admin/pos.js",
+                "resources/js/admin-core.js",
+                "resources/js/pages/pos.js",
+                "resources/js/pages/dashboard.js",
+                "resources/js/pages/pricing-analytics.js",
+                "resources/js/pages/purchases.js",
+                "resources/js/pages/inventory.js",
             ],
             refresh: true,
         }),

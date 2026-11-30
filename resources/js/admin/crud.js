@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import { getSwal } from "./swal.js";
 
 /* =========================================================
    CHARACTER COUNTER
@@ -31,6 +31,7 @@ document.querySelectorAll(".js-confirm-action").forEach((form) => {
         event.preventDefault();
 
         const submitButton = this.querySelector('button[type="submit"]');
+        const Swal = await getSwal();
 
         const result = await Swal.fire({
             icon: this.dataset.confirmIcon || "warning",
@@ -105,6 +106,7 @@ document.querySelectorAll("[data-image-preview-target]").forEach((input) => {
 
         if (!allowedTypes.includes(file.type)) {
             this.value = "";
+            const Swal = await getSwal();
 
             await Swal.fire({
                 icon: "warning",
@@ -123,6 +125,7 @@ document.querySelectorAll("[data-image-preview-target]").forEach((input) => {
 
         if (file.size > maximumSize) {
             this.value = "";
+            const Swal = await getSwal();
 
             await Swal.fire({
                 icon: "warning",

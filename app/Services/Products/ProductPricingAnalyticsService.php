@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\PurchaseItem;
 use App\Models\SaleItem;
 use App\Models\StockBatch;
+use App\Support\DashboardCache;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -222,13 +223,15 @@ class ProductPricingAnalyticsService
      */
     public function getIndexAlertSummary(): array
     {
-        $analysis = $this->analyze(periodDays: 30);
+        return DashboardCache::rememberForToday(DashboardCache::KEY_PRICING_SUMMARY, 300, function (): array {
+            $analysis = $this->analyze(periodDays: 30);
 
-        return [
-            'needs_pricing_review_count' => (int) ($analysis['summary']['needs_pricing_review_count'] ?? 0),
-            'dead_stock_count' => (int) ($analysis['summary']['dead_stock_count'] ?? 0),
-            'slow_moving_count' => (int) ($analysis['summary']['slow_moving_count'] ?? 0),
-        ];
+            return [
+                'needs_pricing_review_count' => (int) ($analysis['summary']['needs_pricing_review_count'] ?? 0),
+                'dead_stock_count' => (int) ($analysis['summary']['dead_stock_count'] ?? 0),
+                'slow_moving_count' => (int) ($analysis['summary']['slow_moving_count'] ?? 0),
+            ];
+        });
     }
 
     /**

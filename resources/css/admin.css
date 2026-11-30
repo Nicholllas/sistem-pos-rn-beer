@@ -1,5 +1,4 @@
 /* Framework: base/reset and vendor styles. */
-@import "./modules/fonts.css";
 @import "./modules/tailwind.css";
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "admin-lte/dist/css/adminlte.min.css";

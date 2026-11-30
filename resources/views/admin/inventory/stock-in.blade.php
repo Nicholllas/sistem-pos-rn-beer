@@ -306,3 +306,7 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/pages/inventory.js'])
+@endpush
