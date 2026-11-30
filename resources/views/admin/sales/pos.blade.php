@@ -39,6 +39,15 @@
                     </div>
                 </div>
                 <div class="pos-shift-actions">
+                    <a
+                        href="{{ $latestShiftSale ? route('admin.sales.receipt', $latestShiftSale) : '#' }}"
+                        id="lastReceiptLink"
+                        target="_blank"
+                        rel="noopener"
+                        class="btn btn-sm btn-outline-primary {{ $latestShiftSale ? '' : 'd-none' }}"
+                    >
+                        {{ $latestShiftSale ? 'Struk: '.$latestShiftSale->invoice_number : 'Struk Terakhir' }}
+                    </a>
                     @if (auth()->user()->canViewShiftTotals())
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenRunningShiftSummary" data-bs-toggle="modal" data-bs-target="#runningShiftSummaryModal">
                             Ringkasan Shift
@@ -99,12 +108,23 @@
                         {{-- Compact Product Grid --}}
                         <div class="row g-2" id="productList">
                             @forelse ($products as $product)
+                                @php
+                                    $productStock = $stockBreakdown[$product->id] ?? ['display' => 0, 'warehouse' => 0];
+                                    $displayStock = (int) ($productStock['display'] ?? 0);
+                                    $warehouseStock = (int) ($productStock['warehouse'] ?? 0);
+                                    $needsDisplay = $displayStock === 0 && $warehouseStock > 0;
+                                @endphp
                                 <div class="col-sm-6 col-md-4 product-card"
+                                    data-id="{{ $product->id }}"
                                     data-name="{{ $product->name }}"
                                     data-sku="{{ $product->sku }}"
                                     data-barcode="{{ $product->barcode }}"
-                                    data-category="{{ $product->category->name ?? '' }}">
-                                    <div class="card pos-product-card">
+                                    data-category="{{ $product->category->name ?? '' }}"
+                                    data-stock="{{ $product->stock }}"
+                                    data-minimum-stock="{{ $product->minimum_stock }}"
+                                    data-display-stock="{{ $displayStock }}"
+                                    data-warehouse-stock="{{ $warehouseStock }}">
+                                    <div class="card pos-product-card is-clickable" title="Klik untuk tambah 1 ke keranjang">
                                         <div class="card-body">
                                             <div class="pos-product-top">
                                                 <div class="pos-product-content">
@@ -129,6 +149,10 @@
                                                 @if ($product->barcode)
                                                     <span>{{ $product->barcode }}</span>
                                                 @endif
+                                            </div>
+
+                                            <div class="pos-stock-split tnum {{ $needsDisplay ? 'is-needs-display' : '' }}">
+                                                Display {{ $displayStock }} &middot; Gudang {{ $warehouseStock }}@if ($needsDisplay) &middot; Perlu isi display @endif
                                             </div>
 
                                             <div class="pos-product-footer">
@@ -184,12 +208,32 @@
             ====================================================== --}}
             <div class="col-lg-5">
                 <div class="card pos-cart-card">
-                    <div class="card-header pos-card-header">
+                    <div class="card-header pos-card-header pos-cart-header">
                         <div class="pos-card-heading">
                             <h3 class="card-title">Keranjang Belanja</h3>
                             <span class="pos-badge-count" id="cartItemBadge">
                                 Transaksi Baru
                             </span>
+                        </div>
+
+                        <div class="pos-cart-header-actions">
+                            <button type="button" id="holdOrderBtn" class="pos-cart-util-btn" disabled title="Simpan sementara keranjang ini">
+                                Tahan
+                            </button>
+
+                            <div class="dropdown">
+                                <button type="button" id="heldOrdersToggle" class="pos-cart-util-btn dropdown-toggle"
+                                    data-bs-toggle="dropdown" aria-expanded="false" disabled>
+                                    Tertahan (<span id="heldOrdersCount">0</span>)
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end pos-held-menu" id="heldOrdersMenu" aria-labelledby="heldOrdersToggle">
+                                    <div class="pos-held-empty">Belum ada pesanan tertahan.</div>
+                                </div>
+                            </div>
+
+                            <button type="button" id="clearCartBtn" class="pos-cart-util-btn is-danger" disabled title="Kosongkan keranjang">
+                                Kosongkan
+                            </button>
                         </div>
                     </div>
 
@@ -237,9 +281,10 @@
 
                                             <div class="input-group">
                                                 <span class="input-group-text">Rp</span>
-                                                <input type="number" id="cash_amount" class="form-control payment-amount"
-                                                    data-method="cash" min="0" step="1" value="0"
-                                                    inputmode="numeric">
+                                                <input type="number" id="cash_amount"
+                                                    class="form-control payment-amount js-currency-input"
+                                                    data-method="cash" data-currency-default-zero="true"
+                                                    min="0" step="1" value="0" inputmode="numeric">
                                             </div>
                                         </label>
                                     </div>
@@ -251,9 +296,10 @@
 
                                             <div class="input-group">
                                                 <span class="input-group-text">Rp</span>
-                                                <input type="number" id="qris_amount" class="form-control payment-amount"
-                                                    data-method="qris" min="0" step="1" value="0"
-                                                    inputmode="numeric">
+                                                <input type="number" id="qris_amount"
+                                                    class="form-control payment-amount js-currency-input"
+                                                    data-method="qris" data-currency-default-zero="true"
+                                                    min="0" step="1" value="0" inputmode="numeric">
                                             </div>
                                         </label>
                                     </div>
@@ -266,26 +312,33 @@
                                             <div class="input-group">
                                                 <span class="input-group-text">Rp</span>
                                                 <input type="number" id="transfer_amount"
-                                                    class="form-control payment-amount" data-method="transfer"
+                                                    class="form-control payment-amount js-currency-input"
+                                                    data-method="transfer" data-currency-default-zero="true"
                                                     min="0" step="1" value="0" inputmode="numeric">
                                             </div>
                                         </label>
                                     </div>
                                 </div>
 
-                                {{-- Quick Cash Presets --}}
+                                {{-- Quick Payment Presets --}}
                                 <div class="pos-quick-cash">
                                     <span class="pos-quick-cash-label">Cepat:</span>
-                                    <button type="button" class="pos-quick-cash-btn" data-preset="pas">
+                                    <button type="button" class="pos-quick-cash-btn" data-method="cash" data-preset="pas">
                                         Uang Pas
                                     </button>
-                                    <button type="button" class="pos-quick-cash-btn" data-preset="50000">
+                                    <button type="button" class="pos-quick-cash-btn is-non-cash" data-method="qris" data-preset="pas">
+                                        QRIS Pas
+                                    </button>
+                                    <button type="button" class="pos-quick-cash-btn is-non-cash" data-method="transfer" data-preset="pas">
+                                        Transfer Pas
+                                    </button>
+                                    <button type="button" class="pos-quick-cash-btn" data-method="cash" data-preset="50000">
                                         50k
                                     </button>
-                                    <button type="button" class="pos-quick-cash-btn" data-preset="100000">
+                                    <button type="button" class="pos-quick-cash-btn" data-method="cash" data-preset="100000">
                                         100k
                                     </button>
-                                    <button type="button" class="pos-quick-cash-btn" data-preset="200000">
+                                    <button type="button" class="pos-quick-cash-btn" data-method="cash" data-preset="200000">
                                         200k
                                     </button>
                                 </div>
@@ -327,7 +380,7 @@
                             </button>
 
                             <small>
-                                Periksa kembali rincian produk dan nominal pembayaran sebelum checkout.
+                                Pintasan: / cari &middot; F8 uang pas &middot; F9 proses bayar
                             </small>
                         </div>
                     </form>
@@ -357,15 +410,15 @@
                             <label for="starting_cash" class="form-label fw-bold">Modal Awal Kas (Rp) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text">Rp</span>
-                                <input type="number" name="starting_cash" id="starting_cash" class="form-control form-control-lg"
+                                <input type="number" name="starting_cash" id="starting_cash" class="form-control form-control-lg js-currency-input"
                                     placeholder="0" min="0" step="1000" value="{{ old('starting_cash', 0) }}" required autofocus>
                             </div>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('starting_cash').value = 0;">Rp 0</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('starting_cash').value = 100000;">Rp 100.000</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('starting_cash').value = 200000;">Rp 200.000</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('starting_cash').value = 500000;">Rp 500.000</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary pos-starting-cash-preset" data-amount="0">Rp 0</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary pos-starting-cash-preset" data-amount="100000">Rp 100.000</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary pos-starting-cash-preset" data-amount="200000">Rp 200.000</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary pos-starting-cash-preset" data-amount="500000">Rp 500.000</button>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -435,7 +488,7 @@
                                 <div class="input-group">
                                     <span class="input-group-text">Rp</span>
                                     <input type="number" name="actual_cash" id="actual_cash"
-                                        class="form-control form-control-lg @error('actual_cash') is-invalid @enderror"
+                                        class="form-control form-control-lg js-currency-input @error('actual_cash') is-invalid @enderror"
                                         placeholder="0" min="0" step="1000" value="{{ old('actual_cash') }}" required autofocus>
                                 </div>
                                 <small class="text-muted">Sistem akan membandingkan uang fisik dengan ekspektasi sistem secara otomatis.</small>
@@ -485,67 +538,23 @@
         window.POS_CONFIG = {
             checkoutUrl: "{{ route('admin.sales.checkout') }}",
             csrfToken: "{{ csrf_token() }}",
-            hasActiveShift: {{ $activeShift ? 'true' : 'false' }}
+            hasActiveShift: {{ $activeShift ? 'true' : 'false' }},
+            userId: {{ auth()->id() ?? 'null' }},
+            activeShiftId: {{ $activeShift?->id ?? 'null' }}
         };
 
-        // Keyboard Shortcut: '/' to quickly focus the product search input
-        document.addEventListener('keydown', function(event) {
-            if (event.key === '/' && document.activeElement.tagName !== 'INPUT') {
-                event.preventDefault();
-                const searchInput = document.getElementById('productSearch');
-                if (searchInput) {
-                    searchInput.focus();
-                    searchInput.select();
-                }
-            }
-        });
-
-        // Category Filter Pills Integration
         document.addEventListener('DOMContentLoaded', function() {
-            const categoryPills = document.querySelectorAll('.pos-filter-pill');
-            const productCards = document.querySelectorAll('.product-card');
-
-            categoryPills.forEach(pill => {
-                pill.addEventListener('click', function() {
-                    categoryPills.forEach(p => p.classList.remove('is-active'));
-                    this.classList.add('is-active');
-
-                    const selectedCategory = this.dataset.category;
-
-                    productCards.forEach(card => {
-                        const cardCategory = card.dataset.category || '';
-                        if (selectedCategory === 'all' || cardCategory === selectedCategory) {
-                            card.classList.remove('d-none');
-                        } else {
-                            card.classList.add('d-none');
-                        }
-                    });
-                });
-            });
-
-            // Quick Cash Presets Integration
-            const quickCashBtns = document.querySelectorAll('.pos-quick-cash-btn');
-            const cashInput = document.getElementById('cash_amount');
-            const grandTotalText = document.getElementById('grandTotalText');
-
-            quickCashBtns.forEach(btn => {
+            document.querySelectorAll('.pos-starting-cash-preset').forEach(btn => {
                 btn.addEventListener('click', function() {
-                    if (!cashInput) return;
+                    const startingCashInput = document.getElementById('starting_cash');
+                    if (!startingCashInput) return;
 
-                    const preset = this.dataset.preset;
-                    let targetAmount = 0;
-
-                    if (preset === 'pas') {
-                        // Extract number from grandTotalText e.g. "Rp 75.000" -> 75000
-                        const rawText = grandTotalText ? grandTotalText.textContent : '0';
-                        const numbersOnly = rawText.replace(/[^0-9]/g, '');
-                        targetAmount = parseInt(numbersOnly, 10) || 0;
+                    const amount = this.dataset.amount ?? '0';
+                    if (window.CurrencyInput) {
+                        window.CurrencyInput.set(startingCashInput, amount);
                     } else {
-                        targetAmount = parseInt(preset, 10) || 0;
+                        startingCashInput.value = amount;
                     }
-
-                    cashInput.value = targetAmount;
-                    cashInput.dispatchEvent(new Event('input', { bubbles: true }));
                 });
             });
 

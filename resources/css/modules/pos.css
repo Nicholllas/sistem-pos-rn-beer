@@ -733,13 +733,13 @@
     font-feature-settings: 'tnum';
 }
 
-/* Quick Cash Shortcuts */
+/* Quick Payment Shortcuts */
 .pos-quick-cash {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     margin-top: 8px;
-    overflow-x: auto;
 }
 
 .pos-quick-cash-label {
@@ -765,6 +765,12 @@
     cursor: pointer;
     white-space: nowrap;
     transition: all var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+
+.pos-quick-cash-btn.is-non-cash {
+    color: var(--pos-primary);
+    background-color: #F8FAFF;
+    border-color: var(--pos-primary-border);
 }
 
 .pos-quick-cash-btn:hover {
@@ -974,4 +980,218 @@
         font-size: 0.875rem;
         min-height: 44px;
     }
+}
+
+/* =========================================================
+   POS QUICK FLOW ENHANCEMENTS (CLICKABLE CARD, QTY INPUT, HOLD, RECEIPT MODAL)
+   ========================================================= */
+
+.pos-product-card.is-clickable {
+    cursor: pointer;
+}
+
+.pos-product-card.is-out-of-stock {
+    opacity: 0.62;
+    cursor: not-allowed;
+}
+
+.pos-stock-out {
+    color: var(--pos-danger-text);
+    background-color: var(--pos-danger-bg);
+    border: 1px solid var(--pos-danger-border);
+}
+
+.pos-stock-split {
+    font-size: 0.6875rem;
+    color: var(--pos-text-secondary);
+    line-height: 1.3;
+}
+
+.pos-stock-split.is-needs-display {
+    color: var(--pos-warning-text);
+    font-weight: 600;
+}
+
+.pos-cart-header {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pos-cart-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pos-cart-util-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--pos-text-secondary);
+    background-color: #F8FAFC;
+    border: 1px solid var(--pos-border);
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all var(--dur-hover) var(--ease-out);
+}
+
+.pos-cart-util-btn:hover:not(:disabled) {
+    color: var(--pos-text-primary);
+    background-color: #EEF2F6;
+    border-color: #CBD5E1;
+}
+
+.pos-cart-util-btn.is-danger:hover:not(:disabled) {
+    color: var(--pos-danger-text);
+    background-color: var(--pos-danger-bg);
+    border-color: var(--pos-danger-border);
+}
+
+.pos-cart-util-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pos-held-menu {
+    min-width: 260px;
+    padding: 6px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-menu);
+}
+
+.pos-held-empty {
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    color: var(--pos-text-secondary);
+    text-align: center;
+}
+
+.pos-held-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 6px;
+}
+
+.pos-held-item:hover {
+    background-color: #F8FAFC;
+}
+
+.pos-held-resume {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.pos-held-resume strong {
+    display: block;
+    overflow: hidden;
+    color: var(--pos-text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.pos-held-resume small {
+    display: block;
+    color: var(--pos-text-secondary);
+    font-size: 0.6875rem;
+}
+
+.pos-held-delete {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: #94A3B8;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.pos-held-delete:hover {
+    color: var(--pos-danger-text);
+    background-color: var(--pos-danger-bg);
+    border-color: var(--pos-danger-border);
+}
+
+.pos-quantity-input {
+    width: 42px;
+    height: 24px;
+    padding: 0 4px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--pos-text-primary);
+    background-color: var(--pos-surface);
+    border: 0;
+    border-left: 1px solid var(--pos-border);
+    border-right: 1px solid var(--pos-border);
+    font-feature-settings: 'tnum';
+    -moz-appearance: textfield;
+}
+
+.pos-quantity-input::-webkit-outer-spin-button,
+.pos-quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.pos-quantity-input:focus {
+    outline: none;
+    background-color: #EFF6FF;
+}
+
+.pos-success-change-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background-color: #F8FAFC;
+    border: 1px solid var(--pos-border);
+    border-radius: 8px;
+}
+
+.pos-success-change-box span {
+    color: var(--pos-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.pos-success-change-box strong {
+    color: var(--pos-text-primary);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.pos-success-change-box.has-change {
+    background-color: var(--pos-success-bg);
+    border-color: var(--pos-success-border);
+}
+
+.pos-success-change-box.has-change span,
+.pos-success-change-box.has-change strong {
+    color: var(--pos-success-text);
+}
+
+.pos-success-shortcut-hint {
+    display: block;
+    margin-top: 10px;
+    color: var(--pos-text-secondary);
+    font-size: 0.6875rem;
+    text-align: center;
 }

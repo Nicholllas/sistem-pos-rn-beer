@@ -39,7 +39,20 @@ class SaleController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.sales.pos', compact('products', 'activeShift'));
+        $stockBreakdown = $this->buildStockBreakdownMap($products->pluck('id')->all());
+
+        $latestShiftSale = $activeShift
+            ? Sale::where('cashier_shift_id', $activeShift->id)
+                ->latest('id')
+                ->first(['id', 'invoice_number', 'total', 'created_at'])
+            : null;
+
+        return view('admin.sales.pos', compact(
+            'products',
+            'activeShift',
+            'stockBreakdown',
+            'latestShiftSale'
+        ));
     }
 
     public function checkout(Request $request)
@@ -100,9 +113,85 @@ class SaleController extends Controller
             return $sale;
         });
 
+        if ($request->expectsJson()) {
+            $purchasedProductIds = collect($validated['items'])
+                ->pluck('product_id')
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+
+            $freshStocks = Product::whereIn('id', $purchasedProductIds)
+                ->pluck('stock', 'id');
+
+            $breakdown = $this->buildStockBreakdownMap($purchasedProductIds);
+
+            $updatedStocks = [];
+            foreach ($purchasedProductIds as $productId) {
+                $updatedStocks[$productId] = [
+                    'stock' => (int) ($freshStocks[$productId] ?? 0),
+                    'display_stock' => (int) ($breakdown[$productId]['display'] ?? 0),
+                    'warehouse_stock' => (int) ($breakdown[$productId]['warehouse'] ?? 0),
+                ];
+            }
+
+            return response()->json([
+                'message' => 'Transaksi berhasil. Invoice: '.$sale->invoice_number,
+                'sale' => [
+                    'id' => $sale->id,
+                    'invoice_number' => $sale->invoice_number,
+                    'total' => (float) $sale->total,
+                    'paid_amount' => (float) $sale->paid_amount,
+                    'change_amount' => (float) $sale->change_amount,
+                    'payment_method' => $sale->payment_method,
+                    'receipt_url' => route('admin.sales.receipt', $sale),
+                    'print_url' => route('admin.sales.receipt', ['sale' => $sale, 'print' => 1]),
+                ],
+                'updated_stocks' => $updatedStocks,
+            ]);
+        }
+
         return redirect()
             ->route('admin.sales.receipt', $sale)
             ->with('success', 'Transaksi berhasil. Invoice: '.$sale->invoice_number);
+    }
+
+    /**
+     * Build display and warehouse box stock breakdown from active FIFO batches.
+     *
+     * @param  array<int, int|string>  $productIds
+     * @return array<int, array{display: int, warehouse: int}>
+     */
+    private function buildStockBreakdownMap(array $productIds): array
+    {
+        if (empty($productIds)) {
+            return [];
+        }
+
+        $batchesByProduct = StockBatch::query()
+            ->whereIn('product_id', $productIds)
+            ->where('qty_remaining', '>', 0)
+            ->get([
+                'id',
+                'product_id',
+                'qty_in',
+                'qty_remaining',
+                'qty_taken_from_box',
+            ])
+            ->groupBy('product_id');
+
+        $map = [];
+        foreach ($productIds as $productId) {
+            $id = (int) $productId;
+            $batches = $batchesByProduct->get($id, collect());
+
+            $map[$id] = [
+                'display' => (int) $batches->sum(fn (StockBatch $batch) => $batch->qtyOnDisplay()),
+                'warehouse' => (int) $batches->sum(fn (StockBatch $batch) => $batch->qtyInWarehouseBox()),
+            ];
+        }
+
+        return $map;
     }
 
     public function history(Request $request)
